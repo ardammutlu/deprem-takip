@@ -1,0 +1,60 @@
+# Deprem Takip
+
+Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi güncelleyen bir web uygulaması.
+
+**Canlı site:** https://ardammutlu.github.io/deprem-takip/
+
+## Özellikler
+
+- Son 24 saat, 7 gün, 30 gün ya da arşivden seçilen bir ayın haritası
+- Büyüklüğe ve ile göre filtreleme
+- Günlük deprem sayısı ve en çok deprem kaydedilen iller
+- Sayfa açıkken iki dakikada bir yenilenen canlı akış
+- Aylık CSV dosyaları halinde açık arşiv (`site/data/`)
+
+## Nasıl çalışıyor
+
+```
+AFAD ──┐
+       ├─> python -m deprem ──> site/data/YYYY-AA.csv ──> GitHub Pages
+EMSC ──┘   (6 saatte bir)                                      │
+  └──────────── son 24 saat, doğrudan tarayıcıdan ─────────────┘
+```
+
+- **Yedekli kaynak.** Önce AFAD denenir; yanıt vermezse ya da boş dönerse EMSC kullanılır.
+- **Düzeltmeler yansır.** Her çalışmada son 7 gün eklenmez, baştan yazılır. Böylece sonradan değişen büyüklükler güncellenir, geri çekilen kayıtlar silinir.
+- **Çift kayıt yok.** Canlı akıştaki bir deprem, arşivde 20 saniye ve 100 km yakınında bir kayıt varsa yeniden eklenmez.
+- **Bağımlılık yok.** Toplayıcı yalnızca Python standart kütüphanesini, site ise düz JavaScript ve Leaflet kullanır.
+
+## Çalıştırma
+
+Python 3.11 veya üstü gerekir.
+
+```bash
+python3 -m deprem                      # son 7 günü yenile
+python3 -m deprem --since 2026-01-01   # geçmişi indir
+python3 -m http.server -d site 8000    # http://localhost:8000
+```
+
+macOS'ta python.org kurulumu `CERTIFICATE_VERIFY_FAILED` hatası verirse sistemin kök sertifikalarını gösterin:
+
+```bash
+security find-certificate -a -p /System/Library/Keychains/SystemRootCertificates.keychain > ~/.macos-roots.pem
+SSL_CERT_FILE=~/.macos-roots.pem python3 -m deprem
+```
+
+Testler:
+
+```bash
+python3 -m unittest
+node --test tests/*.mjs
+```
+
+## Verinin sınırları
+
+- AFAD servisi yalnızca yakın geçmişi sunduğu için eski ayların kaynağı EMSC'dir. Her kaydın kaynağı CSV'deki `source` sütununda yazar.
+- EMSC kayıtlarında il bilgisi yoktur; en yakın il merkezine göre tahmin edilir ve "yakınları" diye gösterilir.
+- Canlı eşleştirme yaklaşıktır: birkaç saniye arayla olan iki artçı tek kayıt sayılabilir.
+- Bu proje bir erken uyarı sistemi değildir. Resmî bilgi için [AFAD](https://deprem.afad.gov.tr) duyurularını izleyin.
+
+Deprem verisi AFAD ve EMSC'ye, harita OpenStreetMap katkıcılarına aittir.
