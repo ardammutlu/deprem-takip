@@ -1,0 +1,118 @@
+import tempfile
+import unittest
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from deprem.geo import distance_km, nearest_province, provinces
+from deprem.model import Event, parse_utc
+from deprem.sources import SourceError, collect, parse_afad, parse_emsc
+from deprem.store import read_month, replace_window
+
+AFAD = {
+    "eventID": "737197", "location": "Simav (Kütahya)", "latitude": "39.13833",
+    "longitude": "29.08867", "depth": "10.88", "type": "ML", "magnitude": "1.7",
+    "country": "Türkiye", "province": "Kütahya", "date": "2026-12-14T12:45:11",
+}
+EMSC = {
+    "unid": "20261214_0000136", "time": "2026-12-14T12:45:11.76Z", "lat": 39.1383,
+    "lon": 29.0887, "depth": 10.9, "mag": 1.8, "magtype": "ml", "evtype": "ke",
+    "flynn_region": "WESTERN TURKEY",
+}
+
+
+def utc(*args):
+    return datetime(*args, tzinfo=timezone.utc)
+
+
+def event(id="a", time=utc(2026, 12, 10), **changes):
+    base = Event(id, time, 39.0, 29.0, 7.0, 2.0, "ML", "Simav (Kütahya)", "Kütahya", "AFAD")
+    return replace(base, **changes)
+
+
+class ModelTest(unittest.TestCase):
+    def test_times_become_utc(self):
+        self.assertEqual(parse_utc("2026-12-14T12:00:00"), utc(2026, 12, 14, 12))
+        self.assertEqual(parse_utc("2026-12-14T15:00:00+03:00"), utc(2026, 12, 14, 12))
+
+    def test_row_round_trip(self):
+        self.assertEqual(Event.from_row(event().to_row()), event())
+
+
+class GeoTest(unittest.TestCase):
+    def test_all_provinces_present(self):
+        self.assertEqual(len({name for name, _, _ in provinces()}), 81)
+
+    def test_ankara_istanbul_distance(self):
+        self.assertAlmostEqual(distance_km(39.93, 32.86, 41.01, 28.98), 350, delta=10)
+
+    def test_nearest(self):
+        self.assertEqual(nearest_province(38.5, 43.3)[0], "Van")
+
+
+class SourcesTest(unittest.TestCase):
+    start, end = utc(2026, 12, 12), utc(2026, 12, 15)
+
+    def test_parse_afad(self):
+        [e] = parse_afad([AFAD])
+        self.assertEqual((e.id, e.mag, e.province), ("afad-737197", 1.7, "Kütahya"))
+
+    def test_foreign_event_has_no_province(self):
+        [e] = parse_afad([{**AFAD, "country": "İran", "province": "Hoy"}])
+        self.assertEqual(e.province, "")
+
+    def test_parse_emsc_skips_non_earthquakes(self):
+        payload = {"features": [{"properties": EMSC}, {"properties": {**EMSC, "evtype": "sr"}}]}
+        [e] = parse_emsc(payload)
+        self.assertEqual((e.magtype, e.source), ("ML", "EMSC"))
+
+    def test_falls_back_when_first_source_fails(self):
+        def broken(start, end):
+            raise SourceError("kapalı")
+
+        for first in (broken, lambda s, e: [], lambda s, e: [{"bozuk": 1}]):
+            with self.subTest(first=first):
+                name, events = collect(self.start, self.end, [
+                    ("AFAD", first, parse_afad),
+                    ("EMSC", lambda s, e: {"features": [{"properties": EMSC}]}, parse_emsc),
+                ])
+                self.assertEqual((name, len(events)), ("EMSC", 1))
+
+    def test_raises_when_all_fail(self):
+        with self.assertRaises(SourceError):
+            collect(self.start, self.end, [("AFAD", lambda s, e: {}, parse_afad)])
+
+    def test_out_of_bounds_dropped(self):
+        far = {**AFAD, "eventID": "2", "latitude": "10"}
+        _, events = collect(self.start, self.end, [("AFAD", lambda s, e: [AFAD, far], parse_afad)])
+        self.assertEqual(len(events), 1)
+
+
+class StoreTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+
+    def test_window_is_replaced_and_rest_kept(self):
+        start, end = utc(2026, 12, 1), utc(2026, 12, 31)
+        replace_window(self.dir, [event("eski", utc(2026, 12, 2)), event("a"), event("b")], start, end)
+        changed = replace_window(self.dir, [event("a", mag=3.1)], utc(2026, 12, 9), end)
+        self.assertTrue(changed)
+        saved = {e.id: e.mag for e in read_month(self.dir / "2026-12.csv")}
+        self.assertEqual(saved, {"eski": 2.0, "a": 3.1})
+
+    def test_unchanged_window_reports_false(self):
+        window = utc(2026, 12, 1), utc(2026, 12, 31)
+        self.assertTrue(replace_window(self.dir, [event()], *window))
+        self.assertFalse(replace_window(self.dir, [event()], *window))
+
+    def test_events_split_by_month_across_year(self):
+        t = utc(2026, 12, 31, 23, 59)
+        events = [event("a", t), event("b", t + timedelta(minutes=2))]
+        replace_window(self.dir, events, utc(2026, 12, 30), utc(2027, 1, 2))
+        self.assertEqual([e.id for e in read_month(self.dir / "2027-01.csv")], ["b"])
+
+
+if __name__ == "__main__":
+    unittest.main()
