@@ -1,0 +1,66 @@
+{
+  "updated": "2026-12-14T14:07:58Z",
+  "source": "AFAD",
+  "months": [
+    {
+      "month": "2026-01",
+      "count": 3812,
+      "max_mag": 4.9
+    },
+    {
+      "month": "2026-02",
+      "count": 2891,
+      "max_mag": 4.8
+    },
+    {
+      "month": "2026-03",
+      "count": 3458,
+      "max_mag": 5.3
+    },
+    {
+      "month": "2026-04",
+      "count": 3288,
+      "max_mag": 5.1
+    },
+    {
+      "month": "2026-05",
+      "count": 3375,
+      "max_mag": 5.4
+    },
+    {
+      "month": "2026-06",
+      "count": 2668,
+      "max_mag": 4.9
+    },
+    {
+      "month": "2026-07",
+      "count": 2584,
+      "max_mag": 5.2
+    },
+    {
+      "month": "2026-08",
+      "count": 2609,
+      "max_mag": 4.6
+    },
+    {
+      "month": "2026-09",
+      "count": 2548,
+      "max_mag": 5.3
+    },
+    {
+      "month": "2026-10",
+      "count": 2578,
+      "max_mag": 5.0
+    },
+    {
+      "month": "2026-11",
+      "count": 2684,
+      "max_mag": 4.7
+    },
+    {
+      "month": "2026-12",
+      "count": 1049,
+      "max_mag": 4.3
+    }
+  ]
+}
