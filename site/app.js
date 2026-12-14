@@ -1,0 +1,285 @@
+import {
+  DAY, HOUR, bucket, fromEmsc, median, mergeLive, monthKey, monthRange, parseCsv, toEvent,
+} from "./data.js";
+
+const $ = (id) => document.getElementById(id);
+const TIERS = [
+  { min: 5, label: "5 ve üzeri", color: "--m4" },
+  { min: 4, label: "4 – 4,9", color: "--m3" },
+  { min: 3, label: "3 – 3,9", color: "--m2" },
+  { min: -9, label: "3'ten küçük", color: "--m1" },
+];
+const PAGE = 50;
+const tz = "Europe/Istanbul";
+const num = new Intl.NumberFormat("tr-TR");
+const one = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (options) => {
+  const f = new Intl.DateTimeFormat("tr-TR", { timeZone: tz, ...options });
+  return (ms) => f.format(ms);
+};
+const fullTime = fmt({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const dayLabel = fmt({ day: "numeric", month: "short" });
+const hourLabel = fmt({ hour: "2-digit", minute: "2-digit" });
+const monthLabel = (key) =>
+  new Intl.DateTimeFormat("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" })
+    .format(Date.parse(`${key}-01T00:00:00Z`));
+
+const tier = (mag) => TIERS.find((t) => mag >= t.min);
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function dot(mag) {
+  const d = el("i", { className: "dot" });
+  d.style.background = `var(${tier(mag).color})`;
+  return d;
+}
+
+let index, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
+const cache = new Map();
+const markers = new Map();
+
+const map = L.map("map", { preferCanvas: true, minZoom: 4 }).setView([38.9, 35.2], 6);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 18,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json();
+}
+
+function loadMonth(key) {
+  if (!index.months.some((m) => m.month === key)) return Promise.resolve([]);
+  if (!cache.has(key)) {
+    const request = fetch(`data/${key}.csv?v=${encodeURIComponent(index.updated)}`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`${key}: ${r.status}`);
+        return r.text();
+      })
+      .then((text) => parseCsv(text).map(toEvent));
+    request.catch(() => cache.delete(key));
+    cache.set(key, request);
+  }
+  return cache.get(key);
+}
+
+function range() {
+  const value = $("period").value;
+  if (value.includes("-")) return monthRange(value);
+  const end = Date.now();
+  return [end - value * DAY, end];
+}
+
+async function loadRange(start, end) {
+  const keys = [...new Set([monthKey(start), monthKey((start + end) / 2), monthKey(end - 1)])];
+  const archive = (await Promise.all(keys.map(loadMonth))).flat();
+  return mergeLive(archive, live).filter((e) => e.time >= start && e.time < end);
+}
+
+async function refreshLive() {
+  const start = new Date(Date.now() - DAY).toISOString().slice(0, 19);
+  try {
+    const data = await getJson(
+      "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=1000" +
+      `&start=${start}&minlat=35&maxlat=43&minlon=25&maxlon=45.5`);
+    live = data.features.filter((f) => f.properties.evtype === "ke")
+      .map((f) => fromEmsc(f, provinces));
+    liveOk = true;
+  } catch {
+    liveOk = false; // arşiv tek başına yeterli
+  }
+}
+
+function showStatus() {
+  $("status").textContent = liveOk
+    ? `Canlı, son kontrol ${hourLabel(Date.now())}`
+    : `Canlı akışa ulaşılamadı, arşiv ${fullTime(Date.parse(index.updated))} itibarıyla`;
+}
+
+async function draw() {
+  const id = ++drawId;
+  const [start, end] = range();
+  let events;
+  try {
+    events = await loadRange(start, end);
+  } catch {
+    $("status").textContent = "Bu dönemin verisi yüklenemedi. Sayfayı yenileyin.";
+    return;
+  }
+  if (id !== drawId) return; // bu arada filtre değişti
+  const min = +$("minmag").value, province = $("province").value;
+  view = events.filter((e) => e.mag >= min && (!province || e.province === province));
+  showStatus();
+  drawTiles();
+  drawMap();
+  drawTime(start, end);
+  drawProvinces();
+  drawRows();
+}
+
+function drawTiles() {
+  const depth = median(view.map((e) => e.depth));
+  $("t-count").textContent = num.format(view.length);
+  $("t-max").textContent = view.length ? one.format(view.reduce((m, e) => Math.max(m, e.mag), -9)) : "–";
+  $("t-depth").textContent = depth === null ? "–" : `${num.format(Math.round(depth))} km`;
+}
+
+function popup(e) {
+  return el("div", {},
+    el("strong", { textContent: `${one.format(e.mag)} ${e.magtype}` }),
+    el("div", { textContent: e.place }),
+    el("div", { textContent: `${fullTime(e.time)}, ${one.format(e.depth)} km derinlik` }),
+    el("div", { textContent: `Kaynak: ${e.source}` }));
+}
+
+function drawMap() {
+  layer.clearLayers();
+  markers.clear();
+  const colors = new Map(TIERS.map((t) => [t, cssVar(t.color)]));
+  const ring = cssVar("--surface");
+  for (const e of [...view].sort((a, b) => a.mag - b.mag)) { // büyükler üstte kalsın
+    const marker = L.circleMarker([e.lat, e.lon], {
+      radius: Math.max(4, 1.9 ** (e.mag - 1) + 2.5), weight: 1, color: ring,
+      fillColor: colors.get(tier(e.mag)), fillOpacity: 0.85,
+    }).bindPopup(() => popup(e)).addTo(layer);
+    markers.set(e.id, marker);
+  }
+}
+
+function svg(tag, attrs, ...children) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  node.append(...children);
+  return node;
+}
+
+function niceMax(value) {
+  const step = [1, 2, 4, 5, 10].map((n) => n * 10 ** Math.floor(Math.log10(Math.max(value, 1))));
+  return Math.max(2, step.find((n) => n >= value));
+}
+
+function drawTime(start, end) {
+  const hourly = end - start <= DAY;
+  const bins = bucket(view, start, end, hourly ? HOUR : DAY);
+  $("time-title").textContent = hourly ? "Saatlik deprem sayısı" : "Günlük deprem sayısı";
+  const W = $("chart-time").clientWidth || 320, H = 150, left = 34, bottom = 20, top = 8;
+  const max = niceMax(Math.max(...bins.map((b) => b.count)));
+  const y = (v) => top + (H - top - bottom) * (1 - v / max);
+  const slot = (W - left) / bins.length, width = Math.min(24, Math.max(1, slot - 2));
+  const label = hourly ? hourLabel : dayLabel;
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `${$("time-title").textContent}, en yüksek ${Math.max(...bins.map((b) => b.count))}` });
+  for (const v of [0, max / 2, max]) {
+    const text = svg("text", { x: left - 6, y: y(v) + 4, "text-anchor": "end" });
+    text.textContent = num.format(v);
+    root.append(svg("line", { class: "grid", x1: left, x2: W, y1: y(v), y2: y(v) }), text);
+  }
+  const every = Math.ceil(bins.length / Math.max(2, Math.floor((W - left) / 58)));
+  bins.forEach((b, i) => {
+    const x = left + i * slot + (slot - width) / 2, h = y(0) - y(b.count), r = Math.min(4, width / 2, h);
+    const group = svg("g", {});
+    if (b.count) {
+      group.append(svg("path", { class: "bar",
+        d: `M${x},${y(0)}v${r - h}q0,${-r} ${r},${-r}h${width - 2 * r}q${r},0 ${r},${r}v${h - r}z` }));
+    }
+    group.append(svg("rect", { class: "hit", x: left + i * slot, y: 0, width: slot, height: H - bottom }));
+    tooltip(group, `${label(b.start)}: ${num.format(b.count)} deprem`);
+    root.append(group);
+    if (i % every === 0) {
+      const text = svg("text", { x: left + (i + 0.5) * slot, y: H - 4, "text-anchor": "middle" });
+      text.textContent = label(b.start);
+      root.append(text);
+    }
+  });
+  $("chart-time").replaceChildren(root);
+}
+
+function tooltip(node, text) {
+  const tip = $("tip");
+  node.addEventListener("pointermove", (event) => {
+    tip.textContent = text;
+    tip.hidden = false;
+    const half = tip.offsetWidth / 2 + 4;
+    tip.style.left = `${Math.min(innerWidth - half, Math.max(half, event.clientX))}px`;
+    tip.style.top = `${event.clientY}px`;
+  });
+  node.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+
+function drawProvinces() {
+  const counts = new Map();
+  for (const e of view) if (e.province) counts.set(e.province, (counts.get(e.province) || 0) + 1);
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  $("chart-provinces").replaceChildren(...(top.length ? top.flatMap(([name, count]) => {
+    const bar = el("i");
+    bar.style.width = `${(count / top[0][1]) * 80}%`;
+    return [el("span", { textContent: name }),
+      el("span", { className: "track" }, bar, el("span", { textContent: num.format(count) }))];
+  }) : [el("p", { className: "empty", textContent: "Bu filtrelere uyan kayıt yok." })]));
+}
+
+function drawRows() {
+  const byMag = $("sort").value === "mag";
+  const sorted = [...view].sort((a, b) => (byMag && b.mag - a.mag) || b.time - a.time);
+  $("rows").replaceChildren(...sorted.slice(0, shown).map((e) => {
+    const place = el("button", { type: "button", textContent: e.place, title: "Haritada göster" });
+    place.addEventListener("click", () => {
+      $("map").scrollIntoView({ block: "center" });
+      map.setView([e.lat, e.lon], 9, { animate: false });
+      markers.get(e.id)?.openPopup();
+    });
+    return el("tr", {},
+      el("td", {}, dot(e.mag), one.format(e.mag)),
+      el("td", {}, place),
+      el("td", { textContent: fullTime(e.time) }),
+      el("td", { className: "num", textContent: `${one.format(e.depth)} km` }));
+  }));
+  if (!sorted.length) {
+    $("rows").append(el("tr", {}, el("td", { colSpan: 4, className: "empty", textContent: "Bu filtrelere uyan deprem yok." })));
+  }
+  $("more").hidden = sorted.length <= shown;
+}
+
+async function start() {
+  $("legend").append(...[...TIERS].reverse().map((t) => el("span", {}, dot(t.min), t.label)));
+  try {
+    [index, provinces] = await Promise.all([
+      getJson(`data/index.json?t=${Date.now()}`), getJson("iller.json")]);
+  } catch {
+    $("status").textContent = "Veriler yüklenemedi. Sayfayı yenileyin.";
+    return;
+  }
+  $("months").append(...[...index.months].reverse().map(
+    (m) => new Option(`${monthLabel(m.month)} (${num.format(m.count)})`, m.month)));
+  $("province").append(...provinces.map(([name]) => new Option(name, name)));
+
+  const reset = () => { shown = PAGE; draw(); };
+  for (const id of ["period", "minmag", "province"]) $(id).addEventListener("change", reset);
+  $("filters").addEventListener("submit", (event) => event.preventDefault());
+  $("sort").addEventListener("change", drawRows);
+  $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  let timer;
+  addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 200); });
+
+  await draw();
+  await refreshLive();
+  await draw();
+  setInterval(async () => {
+    if (document.hidden) return;
+    const before = live.map((e) => e.id + e.mag).join();
+    await refreshLive();
+    // Yeni kayıt yoksa haritayı yeniden çizme; açık bilgi kutusu kapanmasın.
+    if (live.map((e) => e.id + e.mag).join() === before) showStatus();
+    else draw();
+  }, 2 * 60e3);
+}
+
+start();

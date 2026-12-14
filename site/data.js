@@ -1,0 +1,89 @@
+// Veri katmanı: CSV arşivi, canlı EMSC akışı ve ikisinin birleştirilmesi.
+// DOM'a dokunmaz; bu yüzden Node ile test edilebilir.
+
+export const HOUR = 3600e3;
+export const DAY = 24 * HOUR;
+const TR_OFFSET = 3 * HOUR; // Türkiye 2016'dan beri kesintisiz UTC+3
+
+export function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [header = [], ...body] = rows;
+  return body.map((r) => Object.fromEntries(header.map((name, i) => [name, r[i]])));
+}
+
+export const toEvent = (r) => ({
+  id: r.id, time: Date.parse(r.time), lat: +r.lat, lon: +r.lon, depth: +r.depth,
+  mag: +r.mag, magtype: r.magtype, place: r.place, province: r.province, source: r.source,
+});
+
+export function distanceKm(a, b) {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+export function fromEmsc(feature, provinces) {
+  const p = feature.properties;
+  let name = "", km = Infinity;
+  for (const [n, lat, lon] of provinces) {
+    const d = distanceKm(p, { lat, lon });
+    if (d < km) { name = n; km = d; }
+  }
+  const near = km <= 120;
+  return {
+    id: `emsc-${p.unid}`, time: Date.parse(p.time), lat: p.lat, lon: p.lon, depth: p.depth,
+    mag: p.mag, magtype: (p.magtype || "").toUpperCase(),
+    place: near ? `${name} yakınları` : p.flynn_region,
+    province: near && p.flynn_region.includes("TURKEY") ? name : "", source: "EMSC",
+  };
+}
+
+// Aynı deprem iki kurumda biraz farklı saat ve konumla yer alır.
+const same = (a, b) => Math.abs(a.time - b.time) <= 20e3 && distanceKm(a, b) <= 100;
+
+export function mergeLive(archive, live) {
+  return archive.concat(live.filter((l) => !archive.some((a) => a.id === l.id || same(a, l))));
+}
+
+export const monthKey = (ms) => new Date(ms).toISOString().slice(0, 7);
+
+// Arşiv dosyaları UTC ayına göredir; gösterilen aralık Türkiye saatine göre.
+export function monthRange(key) {
+  const [y, m] = key.split("-").map(Number);
+  return [Date.UTC(y, m - 1, 1) - TR_OFFSET, Date.UTC(y, m, 1) - TR_OFFSET];
+}
+
+// [start, end) aralığını Türkiye saatine hizalı kutulara böler.
+export function bucket(events, start, end, size) {
+  const first = Math.floor((start + TR_OFFSET) / size);
+  const last = Math.floor((end - 1 + TR_OFFSET) / size);
+  const bins = Array.from({ length: last - first + 1 }, (_, i) => ({
+    start: (first + i) * size - TR_OFFSET, count: 0,
+  }));
+  for (const e of events) {
+    const bin = bins[Math.floor((e.time + TR_OFFSET) / size) - first];
+    if (bin) bin.count++;
+  }
+  return bins;
+}
+
+export function median(values) {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b), mid = s.length >> 1;
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}

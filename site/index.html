@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deprem Takip</title>
+<meta name="description" content="Türkiye ve çevresindeki depremler: canlı harita ve açık arşiv.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 16h7l3-9 6 19 4-10h8' fill='none' stroke='%23cf5f2e' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Deprem Takip</h1>
+  <p id="status" role="status">Veriler yükleniyor</p>
+</header>
+
+<form id="filters" aria-label="Filtreler">
+  <label>Dönem
+    <select id="period">
+      <optgroup label="Güncel">
+        <option value="1">Son 24 saat</option>
+        <option value="7" selected>Son 7 gün</option>
+        <option value="30">Son 30 gün</option>
+      </optgroup>
+      <optgroup label="Arşiv" id="months"></optgroup>
+    </select>
+  </label>
+  <label>En küçük büyüklük
+    <select id="minmag">
+      <option value="0">Hepsi</option>
+      <option value="2" selected>2,0</option>
+      <option value="3">3,0</option>
+      <option value="4">4,0</option>
+      <option value="5">5,0</option>
+    </select>
+  </label>
+  <label>İl
+    <select id="province"><option value="">Tüm bölge</option></select>
+  </label>
+</form>
+
+<main>
+  <section class="map-wrap" aria-label="Deprem haritası">
+    <div id="map"></div>
+    <div class="legend" id="legend" aria-label="Büyüklük renkleri"></div>
+  </section>
+
+  <aside>
+    <dl class="tiles">
+      <div><dt>Deprem sayısı</dt><dd id="t-count">–</dd></div>
+      <div><dt>En büyük</dt><dd id="t-max">–</dd></div>
+      <div><dt>Ortanca derinlik</dt><dd id="t-depth">–</dd></div>
+    </dl>
+
+    <section>
+      <h2 id="time-title">Günlük deprem sayısı</h2>
+      <div id="chart-time" class="chart"></div>
+    </section>
+
+    <section>
+      <h2>En çok deprem kaydedilen iller</h2>
+      <div id="chart-provinces" class="hbars"></div>
+    </section>
+  </aside>
+
+  <section class="list">
+    <div class="list-head">
+      <h2>Depremler</h2>
+      <label>Sırala
+        <select id="sort">
+          <option value="time">En yeni</option>
+          <option value="mag">En büyük</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Büyüklük</th><th>Yer</th><th>Zaman (TSİ)</th><th class="num">Derinlik</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button type="button" id="more" hidden>Daha fazla göster</button>
+  </section>
+</main>
+
+<footer>
+  <p>Veri: <a href="https://deprem.afad.gov.tr">AFAD</a> ve <a href="https://www.seismicportal.eu">EMSC</a>. Bu site resmî bir uyarı sistemi değildir; acil durumda AFAD duyurularını izleyin.</p>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
