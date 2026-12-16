@@ -1147,3 +1147,57 @@ afad-737290,2026-12-15T13:00:22Z,38.1037,36.9478,7.0,2.2,ML,Göksun (Kahramanmar
 afad-737292,2026-12-15T13:03:27Z,39.2243,28.0660,7.1,1.6,ML,Sındırgı (Balıkesir),Balıkesir,AFAD
 afad-737291,2026-12-15T13:09:37Z,40.1658,31.8037,7.2,2.1,ML,Beypazarı (Ankara),Ankara,AFAD
 afad-737293,2026-12-15T13:24:20Z,39.1783,28.1668,4.2,3.3,ML,Sındırgı (Balıkesir),Balıkesir,AFAD
+afad-737297,2026-12-15T14:37:59Z,38.3787,26.4973,17.5,1.4,ML,Çeşme (İzmir),İzmir,AFAD
+afad-737299,2026-12-15T15:03:47Z,40.2703,34.1405,4.8,2.5,ML,Sungurlu (Çorum),Çorum,AFAD
+afad-737300,2026-12-15T15:12:29Z,38.1017,37.4465,7.0,1.7,ML,Elbistan (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737301,2026-12-15T15:16:47Z,38.1737,37.9622,5.9,1.4,ML,Doğanşehir (Malatya),Malatya,AFAD
+afad-737302,2026-12-15T15:33:51Z,40.8372,31.6740,7.1,1.4,ML,Merkez (Bolu),Bolu,AFAD
+afad-737304,2026-12-15T16:08:14Z,39.6660,26.3712,7.2,1.6,ML,Ezine (Çanakkale),Çanakkale,AFAD
+afad-737305,2026-12-15T16:09:01Z,39.2380,28.9977,13.0,1.5,ML,Simav (Kütahya),Kütahya,AFAD
+afad-737303,2026-12-15T16:34:07Z,37.7750,36.5533,7.0,2.1,ML,Onikişubat (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737306,2026-12-15T17:05:05Z,38.0635,37.5498,7.0,1.7,ML,Elbistan (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737309,2026-12-15T17:38:37Z,36.7950,27.5887,7.0,1.2,ML,Ege Denizi - Gökova Körfezi - [06.10 km] Datça (Muğla),Muğla,AFAD
+afad-737307,2026-12-15T17:39:48Z,36.8602,27.6420,7.6,2.0,ML,Ege Denizi - Gökova Körfezi - [10.55 km] Datça (Muğla),Muğla,AFAD
+afad-737308,2026-12-15T17:42:41Z,37.0055,29.0165,7.0,1.2,ML,Köyceğiz (Muğla),Muğla,AFAD
+afad-737310,2026-12-15T17:47:32Z,36.8268,27.6207,7.0,1.2,ML,Ege Denizi - Gökova Körfezi - [08.26 km] Datça (Muğla),Muğla,AFAD
+afad-737314,2026-12-15T18:33:39Z,38.1948,38.4968,7.0,0.9,ML,Battalgazi (Malatya),Malatya,AFAD
+afad-737311,2026-12-15T18:34:06Z,37.2440,31.8108,7.0,1.9,ML,Akseki (Antalya),Antalya,AFAD
+afad-737312,2026-12-15T18:35:58Z,38.2550,28.6905,6.8,1.0,ML,Sarıgöl (Manisa),Manisa,AFAD
+afad-737313,2026-12-15T18:40:51Z,38.1283,37.8517,6.8,0.9,ML,Doğanşehir (Malatya),Malatya,AFAD
+afad-737315,2026-12-15T19:10:20Z,38.2293,38.7648,7.0,1.1,ML,Pütürge (Malatya),Malatya,AFAD
+afad-737316,2026-12-15T20:11:36Z,40.8615,34.3678,6.5,1.3,ML,İskilip (Çorum),Çorum,AFAD
+afad-737318,2026-12-15T21:16:56Z,38.2048,38.4960,8.0,1.5,ML,Battalgazi (Malatya),Malatya,AFAD
+afad-737317,2026-12-15T21:27:59Z,37.3522,36.7358,11.7,1.7,ML,Türkoğlu (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737319,2026-12-15T21:48:22Z,37.7355,35.7875,7.0,1.4,ML,Feke (Adana),Adana,AFAD
+afad-737320,2026-12-15T22:05:12Z,37.7497,36.1883,7.1,1.5,ML,Sumbas (Osmaniye),Osmaniye,AFAD
+afad-737322,2026-12-15T22:34:51Z,36.5407,27.1465,18.1,2.0,ML,Ege Denizi - [31.86 km] Datça (Muğla),Muğla,AFAD
+afad-737321,2026-12-15T22:48:45Z,41.0835,28.7402,15.9,2.2,ML,Başakşehir (İstanbul),İstanbul,AFAD
+afad-737323,2026-12-15T23:07:39Z,38.0838,42.0240,4.9,1.8,ML,Şirvan (Siirt),Siirt,AFAD
+afad-737324,2026-12-15T23:16:11Z,37.5183,37.0738,8.8,2.0,ML,Dulkadiroğlu (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737325,2026-12-16T00:11:28Z,39.2100,29.4062,7.0,1.0,ML,Hisarcık (Kütahya),Kütahya,AFAD
+afad-737326,2026-12-16T01:17:45Z,36.5847,36.3877,6.9,1.6,ML,Kırıkhan (Hatay),Hatay,AFAD
+afad-737327,2026-12-16T01:48:05Z,39.1763,28.1807,7.6,1.6,ML,Sındırgı (Balıkesir),Balıkesir,AFAD
+afad-737328,2026-12-16T01:50:22Z,37.7422,35.8007,7.0,1.6,ML,Feke (Adana),Adana,AFAD
+afad-737329,2026-12-16T01:52:35Z,37.0253,28.9510,7.0,2.0,ML,Köyceğiz (Muğla),Muğla,AFAD
+afad-737330,2026-12-16T02:18:44Z,38.0598,37.6968,7.0,1.9,ML,Doğanşehir (Malatya),Malatya,AFAD
+afad-737331,2026-12-16T02:29:19Z,37.7223,36.1247,7.0,1.5,ML,Sumbas (Osmaniye),Osmaniye,AFAD
+afad-737332,2026-12-16T02:34:23Z,40.6847,27.4848,7.0,1.6,ML,Marmara Denizi - [08.97 km] Marmara (Balıkesir),Balıkesir,AFAD
+afad-737333,2026-12-16T02:35:19Z,39.1883,28.1530,7.0,2.0,ML,Sındırgı (Balıkesir),Balıkesir,AFAD
+afad-737334,2026-12-16T02:41:34Z,39.4078,39.1223,7.0,1.1,ML,Ovacık (Tunceli),Tunceli,AFAD
+afad-737335,2026-12-16T02:43:39Z,40.5242,35.3180,7.0,2.2,ML,Mecitözü (Çorum),Çorum,AFAD
+afad-737336,2026-12-16T02:52:12Z,40.5007,33.8150,7.0,1.5,ML,Merkez (Çankırı),Çankırı,AFAD
+afad-737338,2026-12-16T03:38:44Z,39.2148,27.8105,7.0,1.7,ML,Kırkağaç (Manisa),Manisa,AFAD
+afad-737337,2026-12-16T04:09:45Z,36.6595,36.4110,5.4,3.9,MW,Kırıkhan (Hatay),Hatay,AFAD
+afad-737339,2026-12-16T04:09:56Z,40.6747,27.4610,7.0,1.6,ML,Marmara Denizi - [09.35 km] Marmara (Balıkesir),Balıkesir,AFAD
+afad-737340,2026-12-16T05:15:09Z,37.7515,35.7847,7.0,1.4,ML,Feke (Adana),Adana,AFAD
+afad-737341,2026-12-16T05:23:32Z,37.7845,36.6198,7.0,0.9,ML,Onikişubat (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737342,2026-12-16T05:45:50Z,38.4633,39.3583,7.2,1.0,ML,Hazar Gölü - [03.31 km] Sivrice (Elazığ),Elazığ,AFAD
+afad-737343,2026-12-16T06:04:10Z,39.6572,27.7600,6.8,0.8,ML,Karesi (Balıkesir),Balıkesir,AFAD
+afad-737344,2026-12-16T06:27:38Z,37.5835,35.8413,7.0,1.4,ML,Kozan (Adana),Adana,AFAD
+afad-737345,2026-12-16T06:31:56Z,38.2038,38.1868,7.1,0.6,ML,Yeşilyurt (Malatya),Malatya,AFAD
+afad-737347,2026-12-16T06:38:19Z,39.8802,43.7843,7.1,1.2,ML,Tuzluca (Iğdır),Iğdır,AFAD
+afad-737346,2026-12-16T06:41:03Z,36.8968,27.5358,7.4,1.8,ML,Ege Denizi - [16.63 km] Bodrum (Muğla),Muğla,AFAD
+afad-737348,2026-12-16T06:49:42Z,39.1590,34.1382,6.3,0.7,ML,Merkez (Kırşehir),Kırşehir,AFAD
+afad-737349,2026-12-16T07:04:04Z,37.5180,37.3672,7.0,1.6,ML,Pazarcık (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-737350,2026-12-16T07:28:00Z,36.1887,28.3635,8.2,1.4,ML,Akdeniz - [54.22 km] Marmaris (Muğla),Muğla,AFAD
+afad-737351,2026-12-16T07:48:46Z,38.8738,26.7103,7.0,1.3,ML,Ege Denizi - [12.54 km] Dikili (İzmir),İzmir,AFAD
