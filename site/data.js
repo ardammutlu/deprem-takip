@@ -126,3 +126,18 @@ export function strongRecent(events, now, min = 4, hours = 24) {
   return events.filter((e) => e.mag >= min && e.time <= now && e.time > now - hours * HOUR)
     .sort((a, b) => b.mag - a.mag || b.time - a.time);
 }
+
+const CSV_COLUMNS = ["zaman", "buyukluk", "tur", "yer", "il", "derinlik_km", "enlem", "boylam", "kaynak"];
+const csvCell = (value) => {
+  const text = String(value ?? "");
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+};
+
+// Listedeki depremler; zaman Türkiye saatiyle. Excel'de Türkçe harfler bozulmasın diye BOM ile başlar.
+export function toCsv(events) {
+  const rows = events.map((e) => [
+    new Date(e.time + TR_OFFSET).toISOString().slice(0, 19).replace("T", " "),
+    e.mag, e.magtype, e.place, e.province, e.depth, e.lat, e.lon, e.source,
+  ].map(csvCell).join(","));
+  return "\ufeff" + [CSV_COLUMNS.join(","), ...rows].join("\r\n") + "\r\n";
+}

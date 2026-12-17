@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
-  monthRange, parseCsv, queryToFilters, strongRecent, toEvent,
+  monthRange, parseCsv, queryToFilters, strongRecent, toCsv, toEvent,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -283,6 +283,19 @@ function drawRows() {
   $("more").hidden = sorted.length <= shown;
 }
 
+function download() {
+  const byMag = $("sort").value === "mag";
+  const sorted = [...view].sort((a, b) => (byMag && b.mag - a.mag) || b.time - a.time);
+  const url = URL.createObjectURL(new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" }));
+  const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`,
+    $("province").value && slug($("province").value), `m${$("minmag").value}`].filter(Boolean).join("-");
+  el("a", { href: url, download: `${name}.csv` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const slug = (text) => text.toLocaleLowerCase("tr").normalize("NFKD")
+  .replace(/\p{M}/gu, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 async function start() {
   $("legend").append(...[...TIERS].reverse().map((t) => el("span", {}, dot(t.min), t.label)));
   try {
@@ -304,6 +317,7 @@ async function start() {
   $("sort").addEventListener("change", () => { saveQuery(); drawRows(); });
   addEventListener("popstate", () => { applyQuery(); shown = PAGE; draw(); });
   $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
+  $("download").addEventListener("click", download);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   let timer;
   addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 200); });

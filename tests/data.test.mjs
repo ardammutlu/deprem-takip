@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthRange, parseCsv,
-  queryToFilters, strongRecent,
+  queryToFilters, strongRecent, toCsv,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -91,4 +91,18 @@ test("son 24 saatin güçlü depremleri en büyükten sıralanır", () => {
   ];
   assert.deepEqual(strongRecent(events, now).map((x) => x.id), ["b", "c", "a"]);
   assert.deepEqual(strongRecent(events, now, 5), []);
+});
+
+test("CSV Türkiye saatiyle yazılır ve kendi okuyucumuzla geri okunur", () => {
+  const events = [{
+    time: at("2026-12-16T14:36:00Z"), mag: 4, magtype: "ML", place: 'Sındırgı, "Balıkesir"',
+    province: "Balıkesir", depth: 7.2, lat: 39.2, lon: 28.1, source: "AFAD",
+  }];
+  const csv = toCsv(events);
+  assert.ok(csv.startsWith("\ufeffzaman,buyukluk,"));
+  const [row] = parseCsv(csv.slice(1).replaceAll("\r\n", "\n"));
+  assert.equal(row.zaman, "2026-12-16 17:36:00");
+  assert.equal(row.yer, 'Sındırgı, "Balıkesir"');
+  assert.equal(row.buyukluk, "4");
+  assert.equal(toCsv([]).split("\r\n").length, 2);
 });
