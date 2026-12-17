@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
-  monthRange, parseCsv, queryToFilters, toEvent,
+  monthRange, parseCsv, queryToFilters, strongRecent, toEvent,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -118,6 +118,25 @@ function applyQuery() {
 function saveQuery(replace = false) {
   const url = filtersToQuery(currentFilters()) || location.pathname;
   history[replace ? "replaceState" : "pushState"](null, "", url);
+}
+
+// Seçili filtrelerden bağımsız olarak son 24 saatin 4+ depremlerini bildirir.
+async function updateAlert() {
+  const now = Date.now();
+  let strong;
+  try {
+    strong = strongRecent(await loadRange(now - DAY, now + 1), now);
+  } catch {
+    return;
+  }
+  const alert = $("alert");
+  if (!alert) return; // önbellekte eski sayfa kalmışsa
+  alert.hidden = !strong.length;
+  if (!strong.length) return;
+  const [top] = strong;
+  alert.replaceChildren(
+    el("strong", { textContent: `⚠︎ Son 24 saatte 4 ve üzeri büyüklükte ${strong.length} deprem oldu.` }),
+    `En büyüğü ${one.format(top.mag)}, ${top.place}, ${fullTime(top.time)}. Listelemek için tıklayın.`);
 }
 
 async function draw() {
@@ -292,13 +311,14 @@ async function start() {
   await draw();
   await refreshLive();
   await draw();
+  await updateAlert();
   setInterval(async () => {
     if (document.hidden) return;
     const before = live.map((e) => e.id + e.mag).join();
     await refreshLive();
     // Yeni kayıt yoksa haritayı yeniden çizme; açık bilgi kutusu kapanmasın.
     if (live.map((e) => e.id + e.mag).join() === before) showStatus();
-    else draw();
+    else { draw(); updateAlert(); }
   }, 2 * 60e3);
 }
 

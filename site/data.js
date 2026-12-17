@@ -120,3 +120,9 @@ export function queryToFilters(search, allowed) {
   }
   return filters;
 }
+
+// Son `hours` saatte `min` ve üzeri büyüklükteki depremler, en büyüğü başta.
+export function strongRecent(events, now, min = 4, hours = 24) {
+  return events.filter((e) => e.mag >= min && e.time <= now && e.time > now - hours * HOUR)
+    .sort((a, b) => b.mag - a.mag || b.time - a.time);
+}

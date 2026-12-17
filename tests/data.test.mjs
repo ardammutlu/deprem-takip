@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthRange, parseCsv,
-  queryToFilters,
+  queryToFilters, strongRecent,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -79,4 +79,16 @@ test("elle yazılan adres de anlaşılır", () => {
 
 test("tanınmayan değerler yok sayılır", () => {
   assert.deepEqual(queryToFilters("?il=Atlantis&min=9&donem=2019-01&sira=x", allowed), FILTER_DEFAULTS);
+});
+
+test("son 24 saatin güçlü depremleri en büyükten sıralanır", () => {
+  const now = at("2026-12-17T12:00:00Z");
+  const e = (id, time, mag) => ({ ...quake(id, time), mag });
+  const events = [
+    e("eski", "2026-12-16T11:59:00Z", 5.5), e("kucuk", "2026-12-17T10:00:00Z", 3.9),
+    e("a", "2026-12-17T09:00:00Z", 4.0), e("b", "2026-12-16T12:01:00Z", 4.6),
+    e("c", "2026-12-17T11:00:00Z", 4.0), e("gelecek", "2026-12-17T12:30:00Z", 6),
+  ];
+  assert.deepEqual(strongRecent(events, now).map((x) => x.id), ["b", "c", "a"]);
+  assert.deepEqual(strongRecent(events, now, 5), []);
 });
