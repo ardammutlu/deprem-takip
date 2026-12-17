@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DAY, HOUR, bucket, fromEmsc, median, mergeLive, monthRange, parseCsv } from "../site/data.js";
+import {
+  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthRange, parseCsv,
+  queryToFilters,
+} from "../site/data.js";
 
 const at = (text) => Date.parse(text);
 const quake = (id, time, lat = 39, lon = 29) => ({ id, time: at(time), lat, lon });
@@ -44,4 +47,36 @@ test("ortanca", () => {
   assert.equal(median([3, 1, 2]), 2);
   assert.equal(median([4, 1, 2, 3]), 2.5);
   assert.equal(median([]), null);
+});
+
+const allowed = {
+  period: new Set(["1", "7", "30", "2026-11", "2026-12"]),
+  minmag: new Set(["0", "2", "3", "4", "5"]),
+  province: new Set(["", "İzmir", "Kahramanmaraş"]),
+  sort: new Set(["time", "mag"]),
+};
+
+test("filtreler adrese yazılır ve geri okunur", () => {
+  const filters = { period: "30", minmag: "4", province: "İzmir", sort: "mag" };
+  const query = filtersToQuery(filters);
+  assert.equal(new URLSearchParams(query).get("donem"), "30g");
+  assert.equal(new URLSearchParams(query).get("il"), "İzmir");
+  assert.deepEqual(queryToFilters(query, allowed), filters);
+  const month = { ...FILTER_DEFAULTS, period: "2026-11" };
+  assert.deepEqual(queryToFilters(filtersToQuery(month), allowed), month);
+});
+
+test("varsayılan filtreler adrese yazılmaz", () => {
+  assert.equal(filtersToQuery(FILTER_DEFAULTS), "");
+  assert.equal(filtersToQuery({ ...FILTER_DEFAULTS, minmag: "4" }), "?min=4");
+  assert.deepEqual(queryToFilters("", allowed), FILTER_DEFAULTS);
+});
+
+test("elle yazılan adres de anlaşılır", () => {
+  assert.deepEqual(queryToFilters("?il=Kahramanmara%C5%9F&min=4,0&donem=1G", allowed),
+    { ...FILTER_DEFAULTS, province: "Kahramanmaraş", minmag: "4", period: "1" });
+});
+
+test("tanınmayan değerler yok sayılır", () => {
+  assert.deepEqual(queryToFilters("?il=Atlantis&min=9&donem=2019-01&sira=x", allowed), FILTER_DEFAULTS);
 });

@@ -87,3 +87,36 @@ export function median(values) {
   const s = [...values].sort((a, b) => a - b), mid = s.length >> 1;
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
+
+// Filtreler adres çubuğunda tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır.
+export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", sort: "time" };
+const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", sort: "sira" };
+
+// Varsayılan değerler adrese yazılmaz: ?donem=30g&min=4&il=İzmir
+export function filtersToQuery(filters) {
+  const query = new URLSearchParams();
+  for (const [name, key] of Object.entries(FILTER_KEYS)) {
+    let value = filters[name];
+    if (value === undefined || value === FILTER_DEFAULTS[name]) continue;
+    if (name === "period" && /^\d+$/.test(value)) value += "g";
+    if (name === "sort" && value === "mag") value = "buyuk";
+    query.set(key, value);
+  }
+  const text = query.toString();
+  return text ? `?${text}` : "";
+}
+
+// allowed: her filtre için seçilebilen değerler. Tanınmayan değer varsayılana döner.
+export function queryToFilters(search, allowed) {
+  const query = new URLSearchParams(search);
+  const filters = { ...FILTER_DEFAULTS };
+  for (const [name, key] of Object.entries(FILTER_KEYS)) {
+    let value = query.get(key);
+    if (value === null) continue;
+    if (name === "period") value = value.replace(/g$/i, "");
+    if (name === "minmag") value = String(Number(value.replace(",", ".")));
+    if (name === "sort") value = { buyuk: "mag", yeni: "time" }[value] ?? value;
+    if (allowed[name]?.has(value)) filters[name] = value;
+  }
+  return filters;
+}

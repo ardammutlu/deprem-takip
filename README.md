@@ -7,7 +7,7 @@ Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi
 ## Özellikler
 
 - Son 24 saat, 7 gün, 30 gün ya da arşivden seçilen bir ayın haritası
-- Büyüklüğe ve ile göre filtreleme
+- Büyüklüğe ve ile göre filtreleme; filtreler adres çubuğunda tutulur, yani bağlantı paylaşılabilir (`?donem=30g&min=4&il=İzmir`)
 - Günlük deprem sayısı ve en çok deprem kaydedilen iller
 - Sayfa açıkken iki dakikada bir yenilenen canlı akış
 - Aylık CSV dosyaları halinde açık arşiv (`site/data/`)

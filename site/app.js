@@ -1,5 +1,6 @@
 import {
-  DAY, HOUR, bucket, fromEmsc, median, mergeLive, monthKey, monthRange, parseCsv, toEvent,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
+  monthRange, parseCsv, queryToFilters, toEvent,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -101,6 +102,22 @@ function showStatus() {
   $("status").textContent = liveOk
     ? `Canlı, son kontrol ${hourLabel(Date.now())}`
     : `Canlı akışa ulaşılamadı, arşiv ${fullTime(Date.parse(index.updated))} itibarıyla`;
+}
+
+// Seçim kutularının id'leri filtre adlarıyla aynı.
+const FILTERS = Object.keys(FILTER_DEFAULTS);
+const currentFilters = () => Object.fromEntries(FILTERS.map((id) => [id, $(id).value]));
+
+function applyQuery() {
+  const allowed = Object.fromEntries(
+    FILTERS.map((id) => [id, new Set([...$(id).options].map((o) => o.value))]));
+  const filters = queryToFilters(location.search, allowed);
+  for (const id of FILTERS) $(id).value = filters[id];
+}
+
+function saveQuery(replace = false) {
+  const url = filtersToQuery(currentFilters()) || location.pathname;
+  history[replace ? "replaceState" : "pushState"](null, "", url);
 }
 
 async function draw() {
@@ -260,10 +277,13 @@ async function start() {
     (m) => new Option(`${monthLabel(m.month)} (${num.format(m.count)})`, m.month)));
   $("province").append(...provinces.map(([name]) => new Option(name, name)));
 
-  const reset = () => { shown = PAGE; draw(); };
+  applyQuery();
+  saveQuery(true); // adresteki geçersiz değerleri temizle
+  const reset = () => { saveQuery(); shown = PAGE; draw(); };
   for (const id of ["period", "minmag", "province"]) $(id).addEventListener("change", reset);
   $("filters").addEventListener("submit", (event) => event.preventDefault());
-  $("sort").addEventListener("change", drawRows);
+  $("sort").addEventListener("change", () => { saveQuery(); drawRows(); });
+  addEventListener("popstate", () => { applyQuery(); shown = PAGE; draw(); });
   $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   let timer;
