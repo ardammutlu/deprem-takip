@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
-  monthRange, parseCsv, queryToFilters, strongRecent, toCsv, toEvent,
+  monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -262,8 +262,7 @@ function drawProvinces() {
 }
 
 function drawRows() {
-  const byMag = $("sort").value === "mag";
-  const sorted = [...view].sort((a, b) => (byMag && b.mag - a.mag) || b.time - a.time);
+  const sorted = sortEvents(view, $("sort").value);
   $("rows").replaceChildren(...sorted.slice(0, shown).map((e) => {
     const place = el("button", { type: "button", textContent: e.place, title: "Haritada göster" });
     place.addEventListener("click", () => {
@@ -284,8 +283,7 @@ function drawRows() {
 }
 
 function download() {
-  const byMag = $("sort").value === "mag";
-  const sorted = [...view].sort((a, b) => (byMag && b.mag - a.mag) || b.time - a.time);
+  const sorted = sortEvents(view, $("sort").value);
   const url = URL.createObjectURL(new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" }));
   const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`,
     $("province").value && slug($("province").value), `m${$("minmag").value}`].filter(Boolean).join("-");

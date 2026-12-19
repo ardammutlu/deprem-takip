@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthRange, parseCsv,
-  queryToFilters, strongRecent, toCsv,
+  queryToFilters, sortEvents, strongRecent, toCsv,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -53,7 +53,7 @@ const allowed = {
   period: new Set(["1", "7", "30", "2026-11", "2026-12"]),
   minmag: new Set(["0", "2", "3", "4", "5"]),
   province: new Set(["", "İzmir", "Kahramanmaraş"]),
-  sort: new Set(["time", "mag"]),
+  sort: new Set(["time", "mag", "shallow", "deep"]),
 };
 
 test("filtreler adrese yazılır ve geri okunur", () => {
@@ -79,6 +79,29 @@ test("elle yazılan adres de anlaşılır", () => {
 
 test("tanınmayan değerler yok sayılır", () => {
   assert.deepEqual(queryToFilters("?il=Atlantis&min=9&donem=2019-01&sira=x", allowed), FILTER_DEFAULTS);
+});
+
+test("liste derinliğe ve büyüklüğe göre sıralanır, eşitlikte yeni olan önce gelir", () => {
+  const e = (id, time, mag, depth) => ({ ...quake(id, time), mag, depth });
+  const events = [
+    e("a", "2026-12-17T09:00:00Z", 3, 7), e("b", "2026-12-17T10:00:00Z", 2, 120),
+    e("c", "2026-12-17T11:00:00Z", 3, 7), e("d", "2026-12-17T08:00:00Z", 4, 9.5),
+  ];
+  const ids = (by) => sortEvents(events, by).map((x) => x.id).join("");
+  assert.equal(ids("shallow"), "cadb"); // 120 km, 9,5 km'den sonra: metin değil sayı sıralaması
+  assert.equal(ids("deep"), "bdca");
+  assert.equal(ids("mag"), "dcab");
+  assert.equal(ids("time"), "cbad");
+  assert.equal(ids("bilinmeyen"), "cbad");
+  assert.equal(events[0].id, "a"); // özgün dizi değişmez
+});
+
+test("sıralama seçenekleri adreste Türkçe adla tutulur", () => {
+  for (const [sort, name] of [["mag", "buyuk"], ["shallow", "sig"], ["deep", "derin"]]) {
+    const filters = { ...FILTER_DEFAULTS, sort };
+    assert.equal(filtersToQuery(filters), `?sira=${name}`);
+    assert.deepEqual(queryToFilters(`?sira=${name}`, allowed), filters);
+  }
 });
 
 test("son 24 saatin güçlü depremleri en büyükten sıralanır", () => {

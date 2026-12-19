@@ -90,6 +90,8 @@ export function median(values) {
 
 // Filtreler adres çubuğunda tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır.
 export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", sort: "time" };
+// Adres çubuğundaki adı -> sıralama seçeneği
+const SORT_KEYS = { yeni: "time", buyuk: "mag", sig: "shallow", derin: "deep" };
 const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", sort: "sira" };
 
 // Varsayılan değerler adrese yazılmaz: ?donem=30g&min=4&il=İzmir
@@ -99,7 +101,7 @@ export function filtersToQuery(filters) {
     let value = filters[name];
     if (value === undefined || value === FILTER_DEFAULTS[name]) continue;
     if (name === "period" && /^\d+$/.test(value)) value += "g";
-    if (name === "sort" && value === "mag") value = "buyuk";
+    if (name === "sort") value = Object.keys(SORT_KEYS).find((k) => SORT_KEYS[k] === value) ?? value;
     query.set(key, value);
   }
   const text = query.toString();
@@ -115,10 +117,23 @@ export function queryToFilters(search, allowed) {
     if (value === null) continue;
     if (name === "period") value = value.replace(/g$/i, "");
     if (name === "minmag") value = String(Number(value.replace(",", ".")));
-    if (name === "sort") value = { buyuk: "mag", yeni: "time" }[value] ?? value;
+    if (name === "sort") value = SORT_KEYS[value] ?? value;
     if (allowed[name]?.has(value)) filters[name] = value;
   }
   return filters;
+}
+
+const ORDERS = {
+  time: () => 0,
+  mag: (a, b) => b.mag - a.mag,
+  shallow: (a, b) => a.depth - b.depth,
+  deep: (a, b) => b.depth - a.depth,
+};
+
+// Listeyi sıralar; eşitlikte yeni olan önce gelir. Verilen diziyi değiştirmez.
+export function sortEvents(events, by = "time") {
+  const order = ORDERS[by] ?? ORDERS.time;
+  return [...events].sort((a, b) => order(a, b) || b.time - a.time);
 }
 
 // Son `hours` saatte `min` ve üzeri büyüklükteki depremler, en büyüğü başta.
