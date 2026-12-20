@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T21:15:44Z",
+  "updated": "2026-12-20T04:56:45Z",
   "source": "AFAD",
   "months": [
     {
@@ -59,8 +59,8 @@
     },
     {
       "month": "2026-12",
-      "count": 1626,
-      "max_mag": 4.7
+      "count": 1855,
+      "max_mag": 5.7
     }
   ]
 }
