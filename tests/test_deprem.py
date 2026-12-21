@@ -66,6 +66,25 @@ class SourcesTest(unittest.TestCase):
         [e] = parse_emsc(payload)
         self.assertEqual((e.magtype, e.source), ("ML", "EMSC"))
 
+    def test_single_bad_record_is_skipped(self):
+        bad_afad = [{**AFAD, "eventID": "2", "magnitude": None}, {"eventID": "3"}]
+        events = parse_afad([AFAD, {**AFAD, "eventID": "4"}, *bad_afad[:1]])
+        self.assertEqual([e.id for e in events], ["afad-737197", "afad-4"])
+        self.assertEqual(len(parse_afad([AFAD, {**AFAD, "eventID": "4"}, *bad_afad])), 2)
+
+    def test_bad_emsc_records_are_skipped(self):
+        no_mag = {**EMSC, "unid": "x", "mag": None}
+        no_region = {**EMSC, "unid": "y", "lat": 30.0, "lon": 20.0}
+        del no_region["flynn_region"]
+        events = parse_emsc({"features": [{"properties": p} for p in (EMSC, no_mag, no_region)]})
+        self.assertEqual([e.id for e in events], ["emsc-20261214_0000136", "emsc-y"])
+        self.assertTrue(all(isinstance(e.mag, float) for e in events))
+        self.assertEqual(events[1].province, "")
+
+    def test_mostly_broken_response_fails(self):
+        with self.assertRaises(SourceError):
+            parse_afad([AFAD, {"bozuk": 1}, {"bozuk": 2}])
+
     def test_falls_back_when_first_source_fails(self):
         def broken(start, end):
             raise SourceError("kapalı")

@@ -54,52 +54,78 @@ def in_bounds(event: Event) -> bool:
     )
 
 
+_BAD_ITEM = (KeyError, TypeError, ValueError, AttributeError)
+
+
+def _parse_each(items: list, build: Callable, source: str) -> list[Event]:
+    """Kayıtları tek tek çözer; bozuk tek bir kayıt bütün yanıtı çöpe attırmasın.
+
+    Kayıtların yarısından çoğu çözülemiyorsa yanıtın biçimi değişmiş demektir;
+    o zaman hata verilir ve yedek kaynağa geçilir. None döndüren kayıt atlanır.
+    """
+    events, bad = [], 0
+    for item in items:
+        try:
+            built = build(item)
+        except _BAD_ITEM:
+            bad += 1
+            continue
+        if built is not None:
+            events.append(built)
+    if bad and bad * 2 > len(items):
+        raise SourceError(f"{source}: {len(items)} kaydın {bad} tanesi çözülemedi")
+    if bad:
+        print(f"uyarı: {source}: çözülemeyen {bad} kayıt atlandı")
+    return events
+
+
+def _afad_event(item: dict) -> Event:
+    return Event(
+        id=f"afad-{item['eventID']}",
+        time=parse_utc(item["date"]),
+        lat=float(item["latitude"]),
+        lon=float(item["longitude"]),
+        depth=float(item["depth"]),
+        mag=float(item["magnitude"]),
+        magtype=item["type"],
+        place=item["location"],
+        province=(item["province"] or "") if item["country"] == "Türkiye" else "",
+        source="AFAD",
+    )
+
+
 def parse_afad(payload: object) -> list[Event]:
     if not isinstance(payload, list):
         raise SourceError("AFAD yanıtı liste değil")
-    return [
-        Event(
-            id=f"afad-{item['eventID']}",
-            time=parse_utc(item["date"]),
-            lat=float(item["latitude"]),
-            lon=float(item["longitude"]),
-            depth=float(item["depth"]),
-            mag=float(item["magnitude"]),
-            magtype=item["type"],
-            place=item["location"],
-            province=(item["province"] or "") if item["country"] == "Türkiye" else "",
-            source="AFAD",
-        )
-        for item in payload
-    ]
+    return _parse_each(payload, _afad_event, "AFAD")
+
+
+def _emsc_event(feature: dict) -> Event | None:
+    p = feature["properties"]
+    if p["evtype"] != "ke":  # yalnızca bilinen depremler (patlatma vb. değil)
+        return None
+    lat, lon = float(p["lat"]), float(p["lon"])
+    region = p.get("flynn_region") or ""
+    name, km = nearest_province(lat, lon)
+    near = km <= NEAR_KM
+    return Event(
+        id=f"emsc-{p['unid']}",
+        time=parse_utc(p["time"]).replace(microsecond=0),
+        lat=lat,
+        lon=lon,
+        depth=float(p["depth"]),
+        mag=float(p["mag"]),  # None ise kayıt atlanır, CSV'ye "None" yazılmaz
+        magtype=(p.get("magtype") or "").upper(),
+        place=f"{name} yakınları" if near else region.title(),
+        province=name if near and "TURKEY" in region else "",
+        source="EMSC",
+    )
 
 
 def parse_emsc(payload: object) -> list[Event]:
     if not isinstance(payload, dict) or "features" not in payload:
         raise SourceError("EMSC yanıtı beklenen biçimde değil")
-    events = []
-    for feature in payload["features"]:
-        p = feature["properties"]
-        if p["evtype"] != "ke":  # yalnızca bilinen depremler (patlatma vb. değil)
-            continue
-        name, km = nearest_province(p["lat"], p["lon"])
-        near = km <= NEAR_KM
-        in_turkey = near and "TURKEY" in p["flynn_region"]
-        events.append(
-            Event(
-                id=f"emsc-{p['unid']}",
-                time=parse_utc(p["time"]).replace(microsecond=0),
-                lat=p["lat"],
-                lon=p["lon"],
-                depth=p["depth"],
-                mag=p["mag"],
-                magtype=p["magtype"].upper(),
-                place=f"{name} yakınları" if near else p["flynn_region"].title(),
-                province=name if in_turkey else "",
-                source="EMSC",
-            )
-        )
-    return events
+    return _parse_each(payload["features"], _emsc_event, "EMSC")
 
 
 def fetch_afad(start: datetime, end: datetime) -> object:
