@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
   isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
 } from "./data.js";
 
@@ -43,7 +43,8 @@ let index, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], d
 const cache = new Map();
 const markers = new Map();
 
-const map = L.map("map", { preferCanvas: true, minZoom: 4 }).setView([38.9, 35.2], 6);
+const HOME = [[38.9, 35.2], 6];
+const map = L.map("map", { preferCanvas: true, minZoom: 4 }).setView(...HOME);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -189,6 +190,19 @@ function drawMap() {
   }
 }
 
+// İl seçimi değişince haritayı o ile yaklaştırır, seçim kalkınca bütün bölgeye döner.
+// Yalnızca il değişince çalışır; canlı yenilemede kullanıcının kaydırdığı harita korunur.
+let focused = "";
+function focusProvince() {
+  const province = $("province").value;
+  if (province === focused) return;
+  focused = province;
+  const found = provinces.find(([name]) => name === province);
+  if (!found) { map.setView(...HOME); return; }
+  const [, lat, lon] = found;
+  map.fitBounds(focusBounds(view, { lat, lon }), { padding: [24, 24], maxZoom: 9 });
+}
+
 function svg(tag, attrs, ...children) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -309,11 +323,12 @@ async function start() {
 
   applyQuery();
   saveQuery(true); // adresteki geçersiz değerleri temizle
-  const reset = () => { saveQuery(); shown = PAGE; draw(); };
-  for (const id of ["period", "minmag", "province"]) $(id).addEventListener("change", reset);
+  const reset = () => { saveQuery(); shown = PAGE; return draw(); };
+  for (const id of ["period", "minmag"]) $(id).addEventListener("change", reset);
+  $("province").addEventListener("change", async () => { await reset(); focusProvince(); });
   $("filters").addEventListener("submit", (event) => event.preventDefault());
   $("sort").addEventListener("change", () => { saveQuery(); drawRows(); });
-  addEventListener("popstate", () => { applyQuery(); shown = PAGE; draw(); });
+  addEventListener("popstate", async () => { applyQuery(); shown = PAGE; await draw(); focusProvince(); });
   $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
   $("download").addEventListener("click", download);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
@@ -321,6 +336,7 @@ async function start() {
   addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 200); });
 
   await draw();
+  focusProvince(); // adreste il varsa (?il=Van) haritayı ona yaklaştır
   await refreshLive();
   await draw();
   await updateAlert();

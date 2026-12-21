@@ -150,6 +150,21 @@ export function sortEvents(events, by = "time") {
   return [...events].sort((a, b) => order(a, b) || b.time - a.time);
 }
 
+// Seçilen ilin haritada gösterileceği alan: ilin merkezi ve o ildeki bütün depremler.
+// Tek bir deprem haritayı sokak düzeyine indirmesin diye her kenar en az `minSpan` derece.
+export function focusBounds(events, center, minSpan = 0.6) {
+  const points = center ? [center, ...events] : events;
+  if (!points.length) return null;
+  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  const widen = (lo, hi) => {
+    const pad = Math.max(0, minSpan - (hi - lo)) / 2;
+    return [lo - pad, hi + pad];
+  };
+  const [south, north] = widen(Math.min(...lats), Math.max(...lats));
+  const [west, east] = widen(Math.min(...lons), Math.max(...lons));
+  return [[south, west], [north, east]];
+}
+
 // Son `hours` saatte `min` ve üzeri büyüklükteki depremler, en büyüğü başta.
 export function strongRecent(events, now, min = 4, hours = 24) {
   return events.filter((e) => e.mag >= min && e.time <= now && e.time > now - hours * HOUR)

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
   queryToFilters, toEvent, sortEvents, strongRecent, toCsv,
 } from "../site/data.js";
 
@@ -64,6 +64,19 @@ test("EMSC kaydı en yakın ile bağlanır", () => {
     depth: 5, mag: 2, magtype: "ml", flynn_region: "EASTERN TURKEY" } }, [["Van", 38.49, 43.38], ["Muş", 38.73, 41.49]]);
   assert.equal(e.place, "Van yakınları");
   assert.equal(e.province, "Van");
+});
+
+test("il odağı merkezi ve bütün depremleri kapsar", () => {
+  const van = { lat: 38.49, lon: 43.38 };
+  const [[s, w], [n, e]] = focusBounds([{ lat: 38.1, lon: 42.9 }, { lat: 39.2, lon: 44.0 }], van);
+  assert.deepEqual([s, w, n, e], [38.1, 42.9, 39.2, 44.0]);
+});
+
+test("tek noktalı odak en az belirli genişlikte olur", () => {
+  const [[s, w], [n, e]] = focusBounds([], { lat: 38.5, lon: 43.4 });
+  assert.ok(Math.abs(n - s - 0.6) < 1e-9 && Math.abs(e - w - 0.6) < 1e-9);
+  assert.ok(Math.abs((n + s) / 2 - 38.5) < 1e-9);
+  assert.equal(focusBounds([], null), null);
 });
 
 test("ortanca", () => {
