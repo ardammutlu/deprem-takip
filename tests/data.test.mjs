@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthRange, parseCsv,
-  queryToFilters, sortEvents, strongRecent, toCsv,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
+  queryToFilters, toEvent, sortEvents, strongRecent, toCsv,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -11,6 +11,29 @@ const quake = (id, time, lat = 39, lon = 29) => ({ id, time: at(time), lat, lon 
 test("CSV tırnaklı alanları çözer", () => {
   assert.deepEqual(parseCsv('id,place\n1,"Ege, ""açık"""\n2,Van\n'), [
     { id: "1", place: 'Ege, "açık"' }, { id: "2", place: "Van" }]);
+});
+
+test("CSV'deki boş satırlar kayıt sayılmaz", () => {
+  assert.deepEqual(parseCsv("id,mag\r\n1,2\r\n\r\n2,3\n\n"), [{ id: "1", mag: "2" }, { id: "2", mag: "3" }]);
+  assert.deepEqual(parseCsv(""), []);
+  assert.deepEqual(parseCsv("id,mag\n"), []);
+});
+
+test("eksik alanlı kayıtlar ayıklanır", () => {
+  const row = { id: "a", time: "2026-12-14T12:00:00Z", lat: "39", lon: "29", depth: "7", mag: "3.1" };
+  assert.ok(isValidEvent(toEvent(row)));
+  for (const field of ["time", "lat", "lon", "mag"]) {
+    assert.equal(isValidEvent(toEvent({ ...row, [field]: "" })), false, field);
+  }
+  assert.equal(isValidEvent({ time: 1, lat: 39, lon: 29, mag: null }), false);
+});
+
+test("bölge adı olmayan EMSC kaydı akışı bozmaz", () => {
+  const e = fromEmsc({ properties: { unid: "y", time: "2026-12-14T12:00:00Z", lat: 30, lon: 20,
+    depth: 10, mag: 2.5, magtype: "mb" } }, [["Van", 38.49, 43.38]]);
+  assert.equal(e.place, "");
+  assert.equal(e.province, "");
+  assert.ok(isValidEvent(e));
 });
 
 test("canlı akıştaki aynı deprem tekrar eklenmez", () => {

@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, fromEmsc, median, mergeLive, monthKey,
-  monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
+  isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -64,7 +64,7 @@ function loadMonth(key) {
         if (!r.ok) throw new Error(`${key}: ${r.status}`);
         return r.text();
       })
-      .then((text) => parseCsv(text).map(toEvent));
+      .then((text) => parseCsv(text).map(toEvent).filter(isValidEvent));
     request.catch(() => cache.delete(key));
     cache.set(key, request);
   }
@@ -91,7 +91,7 @@ async function refreshLive() {
       "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&limit=1000" +
       `&start=${start}&minlat=35&maxlat=43&minlon=25&maxlon=45.5`);
     live = data.features.filter((f) => f.properties.evtype === "ke")
-      .map((f) => fromEmsc(f, provinces));
+      .map((f) => fromEmsc(f, provinces)).filter(isValidEvent);
     liveOk = true;
   } catch {
     liveOk = false; // arşiv tek başına yeterli

@@ -16,7 +16,11 @@ export function parseCsv(text) {
       else quoted = false;
     } else if (c === '"') quoted = true;
     else if (c === ",") { row.push(cell); cell = ""; }
-    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c === "\n") {
+      row.push(cell);
+      if (row.length > 1 || row[0]) rows.push(row); // boş satırları atla
+      row = []; cell = "";
+    }
     else if (c !== "\r") cell += c;
   }
   if (cell || row.length) { row.push(cell); rows.push(row); }
@@ -24,10 +28,19 @@ export function parseCsv(text) {
   return body.map((r) => Object.fromEntries(header.map((name, i) => [name, r[i]])));
 }
 
+// Boş hücre 0 değil "bilinmiyor" (NaN) sayılır: +"" sıfır verirdi.
+const number = (text) => (text === undefined || text.trim() === "" ? NaN : Number(text));
+
 export const toEvent = (r) => ({
-  id: r.id, time: Date.parse(r.time), lat: +r.lat, lon: +r.lon, depth: +r.depth,
-  mag: +r.mag, magtype: r.magtype, place: r.place, province: r.province, source: r.source,
+  id: r.id, time: Date.parse(r.time), lat: number(r.lat), lon: number(r.lon), depth: number(r.depth),
+  mag: number(r.mag), magtype: r.magtype, place: r.place, province: r.province, source: r.source,
 });
+
+// Haritaya ve sayımlara girebilmesi için zamanı, konumu ve büyüklüğü sayı olmalı.
+// Eksik alanlı tek bir kayıt (boş CSV satırı, büyüklüğü henüz verilmemiş canlı kayıt)
+// çizimi bozmasın diye ayıklanır.
+export const isValidEvent = (e) =>
+  [e.time, e.lat, e.lon, e.mag].every((v) => typeof v === "number" && Number.isFinite(v));
 
 export function distanceKm(a, b) {
   const rad = Math.PI / 180;
@@ -39,6 +52,7 @@ export function distanceKm(a, b) {
 
 export function fromEmsc(feature, provinces) {
   const p = feature.properties;
+  const region = p.flynn_region ?? "";
   let name = "", km = Infinity;
   for (const [n, lat, lon] of provinces) {
     const d = distanceKm(p, { lat, lon });
@@ -48,8 +62,8 @@ export function fromEmsc(feature, provinces) {
   return {
     id: `emsc-${p.unid}`, time: Date.parse(p.time), lat: p.lat, lon: p.lon, depth: p.depth,
     mag: p.mag, magtype: (p.magtype || "").toUpperCase(),
-    place: near ? `${name} yakınları` : p.flynn_region,
-    province: near && p.flynn_region.includes("TURKEY") ? name : "", source: "EMSC",
+    place: near ? `${name} yakınları` : region,
+    province: near && region.includes("TURKEY") ? name : "", source: "EMSC",
   };
 }
 
