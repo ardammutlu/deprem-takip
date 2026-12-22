@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
   isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
 } from "./data.js";
 
@@ -172,7 +172,7 @@ function popup(e) {
   return el("div", {},
     el("strong", { textContent: `${one.format(e.mag)} ${e.magtype}` }),
     el("div", { textContent: e.place }),
-    el("div", { textContent: `${fullTime(e.time)}, ${one.format(e.depth)} km derinlik` }),
+    el("div", { textContent: `${fullTime(e.time)}, derinlik ${depthText(e.depth)}` }),
     el("div", { textContent: `Kaynak: ${e.source}` }));
 }
 
@@ -288,7 +288,7 @@ function drawRows() {
       el("td", {}, dot(e.mag), one.format(e.mag)),
       el("td", {}, place),
       el("td", { textContent: fullTime(e.time) }),
-      el("td", { className: "num", textContent: `${one.format(e.depth)} km` }));
+      el("td", { className: "num", textContent: depthText(e.depth) }));
   }));
   if (!sorted.length) {
     $("rows").append(el("tr", {}, el("td", { colSpan: 4, className: "empty", textContent: "Bu filtrelere uyan deprem yok." })));

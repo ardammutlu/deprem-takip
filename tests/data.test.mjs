@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
   queryToFilters, toEvent, sortEvents, strongRecent, toCsv,
 } from "../site/data.js";
 
@@ -83,6 +83,8 @@ test("ortanca", () => {
   assert.equal(median([3, 1, 2]), 2);
   assert.equal(median([4, 1, 2, 3]), 2.5);
   assert.equal(median([]), null);
+  assert.equal(median([NaN, 5, null, 7]), 6);
+  assert.equal(median([NaN]), null);
 });
 
 const allowed = {
@@ -164,4 +166,17 @@ test("CSV Türkiye saatiyle yazılır ve kendi okuyucumuzla geri okunur", () => 
   assert.equal(row.yer, 'Sındırgı, "Balıkesir"');
   assert.equal(row.buyukluk, "4");
   assert.equal(toCsv([]).split("\r\n").length, 2);
+});
+
+test("derinliği bilinmeyen deprem ekranda, sıralamada ve CSV'de sayı gibi görünmez", () => {
+  assert.equal(depthText(7.24), "7,2 km");
+  assert.equal(depthText(-0), "0,0 km");
+  assert.equal(depthText(-0.04), "0,0 km");
+  assert.equal(depthText(NaN), "–");
+  assert.equal(depthText(null), "–");
+  const e = (id, depth, minute) => ({ ...quake(id, `2026-12-14T12:0${minute}:00Z`), mag: 3, depth });
+  const list = [e("eski?", NaN, 1), e("sığ", 2, 2), e("yeni?", null, 3), e("derin", 90, 4), e("orta", 10, 5)];
+  assert.deepEqual(sortEvents(list, "shallow").map((x) => x.id), ["sığ", "orta", "derin", "yeni?", "eski?"]);
+  assert.deepEqual(sortEvents(list, "deep").map((x) => x.id), ["derin", "orta", "sığ", "yeni?", "eski?"]);
+  assert.ok(!/NaN|null/.test(toCsv(list.map((x) => ({ ...x, magtype: "ML", place: "", province: "", source: "" })))));
 });

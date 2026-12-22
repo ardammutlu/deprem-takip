@@ -96,9 +96,10 @@ export function bucket(events, start, end, size) {
   return bins;
 }
 
+// Derinliği bilinmeyen kayıtlar (NaN, null) hesaba katılmaz; yoksa sonuç NaN olurdu.
 export function median(values) {
-  if (!values.length) return null;
-  const s = [...values].sort((a, b) => a - b), mid = s.length >> 1;
+  const s = values.filter(Number.isFinite).sort((a, b) => a - b), mid = s.length >> 1;
+  if (!s.length) return null;
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
@@ -137,11 +138,23 @@ export function queryToFilters(search, allowed) {
   return filters;
 }
 
+const oneDigit = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// "7,2 km"; bilinmiyorsa "–". Sondaki + 0, -0,04 gibi değerlerin "-0,0" yazılmasını önler.
+export const depthText = (depth) =>
+  Number.isFinite(depth) ? `${oneDigit.format(Math.round(depth * 10) / 10 + 0)} km` : "–";
+
+// Derinliği bilinmeyenler iki yönde de sona kalır.
+const byDepth = (sign) => (a, b) => {
+  const known = Number.isFinite(b.depth) - Number.isFinite(a.depth);
+  return known || (Number.isFinite(a.depth) ? sign * (a.depth - b.depth) : 0);
+};
+
 const ORDERS = {
   time: () => 0,
   mag: (a, b) => b.mag - a.mag,
-  shallow: (a, b) => a.depth - b.depth,
-  deep: (a, b) => b.depth - a.depth,
+  shallow: byDepth(1),
+  deep: byDepth(-1),
 };
 
 // Listeyi sıralar; eşitlikte yeni olan önce gelir. Verilen diziyi değiştirmez.
@@ -181,7 +194,7 @@ const csvCell = (value) => {
 export function toCsv(events) {
   const rows = events.map((e) => [
     new Date(e.time + TR_OFFSET).toISOString().slice(0, 19).replace("T", " "),
-    e.mag, e.magtype, e.place, e.province, e.depth, e.lat, e.lon, e.source,
+    e.mag, e.magtype, e.place, e.province, Number.isFinite(e.depth) ? e.depth : "", e.lat, e.lon, e.source,
   ].map(csvCell).join(","));
   return "\ufeff" + [CSV_COLUMNS.join(","), ...rows].join("\r\n") + "\r\n";
 }
