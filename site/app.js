@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
-  isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent,
+  isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -264,15 +264,23 @@ function tooltip(node, text) {
 }
 
 function drawProvinces() {
-  const counts = new Map();
-  for (const e of view) if (e.province) counts.set(e.province, (counts.get(e.province) || 0) + 1);
-  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  $("chart-provinces").replaceChildren(...(top.length ? top.flatMap(([name, count]) => {
+  const top = topProvinces(view), chart = $("chart-provinces"), selected = $("province").value;
+  // Satırlar baştan çizilir; klavye odağı aynı ilin düğmesinde kalsın.
+  const focusedName = chart.contains(document.activeElement) ? document.activeElement.textContent : null;
+  chart.replaceChildren(...(top.length ? top.flatMap(([name, count]) => {
     const bar = el("i");
     bar.style.width = `${(count / top[0][1]) * 80}%`;
-    return [el("span", { textContent: name }),
+    const button = el("button", { type: "button", textContent: name,
+      title: name === selected ? "Bütün bölgeyi göster" : "Yalnızca bu ili göster" });
+    button.setAttribute("aria-pressed", name === selected);
+    button.addEventListener("click", () => {
+      $("province").value = name === selected ? "" : name;
+      $("province").dispatchEvent(new Event("change"));
+    });
+    return [button,
       el("span", { className: "track" }, bar, el("span", { textContent: num.format(count) }))];
   }) : [el("p", { className: "empty", textContent: "Bu filtrelere uyan kayıt yok." })]));
+  if (focusedName) [...chart.querySelectorAll("button")].find((b) => b.textContent === focusedName)?.focus({ preventScroll: true });
 }
 
 function drawRows() {

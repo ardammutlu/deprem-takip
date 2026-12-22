@@ -103,6 +103,13 @@ export function median(values) {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
+// En çok deprem kaydedilen iller: [ad, sayı]. İli bilinmeyenler sayılmaz.
+export function topProvinces(events, limit = 8) {
+  const counts = new Map();
+  for (const { province } of events) if (province) counts.set(province, (counts.get(province) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr")).slice(0, limit);
+}
+
 // Filtreler adres çubuğunda tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır.
 export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", sort: "time" };
 // Adres çubuğundaki adı -> sıralama seçeneği

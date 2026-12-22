@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
-  queryToFilters, toEvent, sortEvents, strongRecent, toCsv,
+  queryToFilters, toEvent, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -179,4 +179,11 @@ test("derinliği bilinmeyen deprem ekranda, sıralamada ve CSV'de sayı gibi gö
   assert.deepEqual(sortEvents(list, "shallow").map((x) => x.id), ["sığ", "orta", "derin", "yeni?", "eski?"]);
   assert.deepEqual(sortEvents(list, "deep").map((x) => x.id), ["derin", "orta", "sığ", "yeni?", "eski?"]);
   assert.ok(!/NaN|null/.test(toCsv(list.map((x) => ({ ...x, magtype: "ML", place: "", province: "", source: "" })))));
+});
+
+test("en çok deprem kaydedilen iller sayıya, eşitlikte alfabeye göre dizilir", () => {
+  const events = ["Van", "Çorum", "Van", "", "Denizli", "Bolu", undefined].map((province) => ({ province }));
+  assert.deepEqual(topProvinces(events), [["Van", 2], ["Bolu", 1], ["Çorum", 1], ["Denizli", 1]]);
+  assert.deepEqual(topProvinces(events, 1), [["Van", 2]]);
+  assert.deepEqual(topProvinces([]), []);
 });
