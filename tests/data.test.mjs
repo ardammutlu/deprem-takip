@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
-  queryToFilters, toEvent, sortEvents, strongRecent, toCsv, topProvinces,
+  queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -95,13 +95,34 @@ const allowed = {
 };
 
 test("filtreler adrese yazılır ve geri okunur", () => {
-  const filters = { period: "30", minmag: "4", province: "İzmir", sort: "mag" };
+  const filters = { period: "30", minmag: "4", province: "İzmir", search: "Seferihisar", sort: "mag" };
   const query = filtersToQuery(filters);
   assert.equal(new URLSearchParams(query).get("donem"), "30g");
   assert.equal(new URLSearchParams(query).get("il"), "İzmir");
   assert.deepEqual(queryToFilters(query, allowed), filters);
   const month = { ...FILTER_DEFAULTS, period: "2026-11" };
   assert.deepEqual(queryToFilters(filtersToQuery(month), allowed), month);
+});
+
+test("yer araması Türkçe karakter ve büyük harf farkına bakmaz", () => {
+  const events = [
+    { id: "1", place: "Sındırgı (Balıkesir)", province: "Balıkesir" },
+    { id: "2", place: "IĞDIR yakınları", province: "Iğdır" },
+    { id: "3", place: "Ege Denizi", province: "" }, { id: "4" },
+  ];
+  const ids = (text) => searchPlaces(events, text).map((e) => e.id).join("");
+  assert.equal(ids("sindirgi"), "1");
+  assert.equal(ids("SINDIRGI"), "1");
+  assert.equal(ids("balıkesir sındırgı"), "1"); // sözcük sırası önemsiz
+  assert.equal(ids("ığdır"), "2");
+  assert.equal(ids("ege sındırgı"), "");
+  assert.equal(ids("  "), "1234");
+});
+
+test("arama metni adreste kırpılarak tutulur", () => {
+  assert.equal(filtersToQuery({ ...FILTER_DEFAULTS, search: "  " }), "");
+  assert.equal(new URLSearchParams(filtersToQuery({ ...FILTER_DEFAULTS, search: " Ege Denizi " })).get("ara"), "Ege Denizi");
+  assert.equal(queryToFilters(`?ara=${"a".repeat(500)}`, allowed).search.length, 60);
 });
 
 test("varsayılan filtreler adrese yazılmaz", () => {

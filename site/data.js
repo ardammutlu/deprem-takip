@@ -110,17 +110,34 @@ export function topProvinces(events, limit = 8) {
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "tr")).slice(0, limit);
 }
 
+// Aramada büyük/küçük harf ve Türkçe karakter farkı gözetilmez: "sindirgi" -> Sındırgı.
+export const fold = (text) => text.toLocaleLowerCase("tr").normalize("NFKD")
+  .replace(/\p{M}/gu, "").replace(/ı/g, "i");
+
+// Aranan her sözcük depremin yerinde ya da ilinde geçmeli.
+export function searchPlaces(events, text) {
+  const words = fold(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return events;
+  return events.filter((e) => {
+    const place = fold(`${e.place ?? ""} ${e.province ?? ""}`);
+    return words.every((word) => place.includes(word));
+  });
+}
+
 // Filtreler adres çubuğunda tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır.
-export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", sort: "time" };
+export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", search: "", sort: "time" };
 // Adres çubuğundaki adı -> sıralama seçeneği
 const SORT_KEYS = { yeni: "time", buyuk: "mag", sig: "shallow", derin: "deep" };
-const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", sort: "sira" };
+const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", search: "ara", sort: "sira" };
+
+const SEARCH_MAX = 60; // index.html'deki maxlength ile aynı
 
 // Varsayılan değerler adrese yazılmaz: ?donem=30g&min=4&il=İzmir
 export function filtersToQuery(filters) {
   const query = new URLSearchParams();
   for (const [name, key] of Object.entries(FILTER_KEYS)) {
     let value = filters[name];
+    if (name === "search") value = value?.trim();
     if (value === undefined || value === FILTER_DEFAULTS[name]) continue;
     if (name === "period" && /^\d+$/.test(value)) value += "g";
     if (name === "sort") value = Object.keys(SORT_KEYS).find((k) => SORT_KEYS[k] === value) ?? value;
@@ -137,6 +154,7 @@ export function queryToFilters(search, allowed) {
   for (const [name, key] of Object.entries(FILTER_KEYS)) {
     let value = query.get(key);
     if (value === null) continue;
+    if (name === "search") { filters.search = value.trim().slice(0, SEARCH_MAX); continue; } // serbest metin
     if (name === "period") value = value.replace(/g$/i, "");
     if (name === "minmag") value = String(Number(value.replace(",", ".")));
     if (name === "sort") value = SORT_KEYS[value] ?? value;

@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
-  isValidEvent, monthRange, parseCsv, queryToFilters, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
+  fold, isValidEvent, monthRange, parseCsv, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -105,13 +105,14 @@ function showStatus() {
     : `Canlı akışa ulaşılamadı, arşiv ${fullTime(Date.parse(index.updated))} itibarıyla`;
 }
 
-// Seçim kutularının id'leri filtre adlarıyla aynı.
-const FILTERS = Object.keys(FILTER_DEFAULTS);
+// Filtre alanlarının id'leri filtre adlarıyla aynı.
+const FILTERS = Object.keys(FILTER_DEFAULTS).filter((id) => $(id)); // önbellekteki eski sayfada arama kutusu olmayabilir
+const searchText = () => $("search")?.value ?? "";
 const currentFilters = () => Object.fromEntries(FILTERS.map((id) => [id, $(id).value]));
 
 function applyQuery() {
   const allowed = Object.fromEntries(
-    FILTERS.map((id) => [id, new Set([...$(id).options].map((o) => o.value))]));
+    FILTERS.map((id) => [id, new Set([...($(id).options ?? [])].map((o) => o.value))]));
   const filters = queryToFilters(location.search, allowed);
   for (const id of FILTERS) $(id).value = filters[id];
 }
@@ -152,7 +153,8 @@ async function draw() {
   }
   if (id !== drawId) return; // bu arada filtre değişti
   const min = +$("minmag").value, province = $("province").value;
-  view = events.filter((e) => e.mag >= min && (!province || e.province === province));
+  view = searchPlaces(events, searchText())
+    .filter((e) => e.mag >= min && (!province || e.province === province));
   showStatus();
   drawTiles();
   drawMap();
@@ -308,13 +310,12 @@ function download() {
   const sorted = sortEvents(view, $("sort").value);
   const url = URL.createObjectURL(new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" }));
   const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`,
-    $("province").value && slug($("province").value), `m${$("minmag").value}`].filter(Boolean).join("-");
+    $("province").value && slug($("province").value), slug(searchText()), `m${$("minmag").value}`].filter(Boolean).join("-");
   el("a", { href: url, download: `${name}.csv` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const slug = (text) => text.toLocaleLowerCase("tr").normalize("NFKD")
-  .replace(/\p{M}/gu, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (text) => fold(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function start() {
   $("legend").append(...[...TIERS].reverse().map((t) => el("span", {}, dot(t.min), t.label)));
@@ -334,6 +335,12 @@ async function start() {
   const reset = () => { saveQuery(); shown = PAGE; return draw(); };
   for (const id of ["period", "minmag"]) $(id).addEventListener("change", reset);
   $("province").addEventListener("change", async () => { await reset(); focusProvince(); });
+  let typing;
+  $("search")?.addEventListener("input", () => {
+    clearTimeout(typing);
+    // Her harf geri tuşuna ayrı bir adım eklemesin diye adres yerinde değiştirilir.
+    typing = setTimeout(() => { saveQuery(true); shown = PAGE; draw(); }, 250);
+  });
   $("filters").addEventListener("submit", (event) => event.preventDefault());
   $("sort").addEventListener("change", () => { saveQuery(); drawRows(); });
   addEventListener("popstate", async () => { applyQuery(); shown = PAGE; await draw(); focusProvince(); });
