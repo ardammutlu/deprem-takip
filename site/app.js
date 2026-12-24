@@ -39,7 +39,7 @@ function dot(mag) {
   return d;
 }
 
-let index, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
+let index, shownRange, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
 const cache = new Map();
 const markers = new Map();
 
@@ -158,6 +158,7 @@ async function draw() {
   showStatus();
   drawTiles();
   drawMap();
+  shownRange = [start, end];
   drawTime(start, end);
   drawProvinces();
   drawRows();
@@ -179,6 +180,8 @@ function popup(e) {
 }
 
 function drawMap() {
+  // Açık bilgi kutusu, deprem hâlâ listedeyse yeniden çizimden sonra da açık kalsın.
+  const open = [...markers].find(([, marker]) => marker.isPopupOpen())?.[0];
   layer.clearLayers();
   markers.clear();
   const colors = new Map(TIERS.map((t) => [t, cssVar(t.color)]));
@@ -190,6 +193,12 @@ function drawMap() {
     }).bindPopup(() => popup(e)).addTo(layer);
     markers.set(e.id, marker);
   }
+  const reopened = markers.get(open);
+  if (!reopened) return;
+  const { options } = reopened.getPopup();
+  options.autoPan = false; // kullanıcının kaydırdığı harita yerinden oynamasın
+  reopened.openPopup();
+  options.autoPan = true;
 }
 
 // İl seçimi değişince haritayı o ile yaklaştırır, seçim kalkınca bütün bölgeye döner.
@@ -347,8 +356,17 @@ async function start() {
   $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
   $("download").addEventListener("click", download);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
-  let timer;
-  addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(draw, 200); });
+  // Yalnızca zaman grafiği genişliğe bağlıdır. Telefonda sayfa kayarken adres çubuğu gizlenince
+  // de "resize" gelir; o zaman genişlik değişmediği için hiçbir şey yeniden çizilmez.
+  let timer, width = innerWidth;
+  addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (innerWidth === width || !shownRange) return;
+      width = innerWidth;
+      drawTime(...shownRange);
+    }, 200);
+  });
 
   await draw();
   focusProvince(); // adreste il varsa (?il=Van) haritayı ona yaklaştır
