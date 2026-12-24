@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -34,6 +35,32 @@ test("bölge adı olmayan EMSC kaydı akışı bozmaz", () => {
   assert.equal(e.place, "");
   assert.equal(e.province, "");
   assert.ok(isValidEvent(e));
+});
+
+test("EMSC'nin İngilizce bölge adları Türkçe gösterilir", () => {
+  assert.equal(regionName("AEGEAN SEA"), "Ege Denizi");
+  assert.equal(regionName("Georgia (Sak'Art'Velo)"), "Gürcistan");
+  assert.equal(regionName("NEAR THE COAST OF SYRIA"), "Suriye kıyısı açıkları");
+  assert.equal(regionName("Sındırgı (Balıkesir)"), "Sındırgı (Balıkesir)"); // tanınmayan ad değişmez
+  assert.equal(regionName(undefined), undefined);
+  const row = toEvent({ id: "a", place: "Crete, Greece", depth: "7" });
+  assert.equal(row.place, "Girit, Yunanistan");
+  assert.deepEqual(searchPlaces([row], "girit"), [row]);
+  const live = fromEmsc({ properties: { unid: "z", time: "2026-12-14T12:00:00Z", lat: 35, lon: 25,
+    depth: 10, mag: 2.5, magtype: "ml", flynn_region: "CRETE, GREECE" } }, [["Van", 38.49, 43.38]]);
+  assert.equal(live.place, "Girit, Yunanistan");
+  assert.equal(live.province, "");
+});
+
+test("arşivdeki EMSC kayıtlarında İngilizce yer adı kalmaz", () => {
+  const data = new URL("../site/data/", import.meta.url), names = new Set();
+  for (const file of readdirSync(data).filter((f) => f.startsWith("2026-") && f < "2026-12")) { // biten aylar değişmez
+    for (const e of parseCsv(readFileSync(new URL(file, data), "utf8")).map(toEvent)) {
+      if (e.source === "EMSC") names.add(e.place);
+    }
+  }
+  assert.ok(names.size > 20);
+  assert.deepEqual([...names].filter((n) => /\b(sea|region|reg|greece|turkey|coast|iran|syria)\b/i.test(n)), []);
 });
 
 test("canlı akıştaki aynı deprem tekrar eklenmez", () => {

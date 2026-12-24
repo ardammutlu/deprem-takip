@@ -31,9 +31,46 @@ export function parseCsv(text) {
 // Boş hücre 0 değil "bilinmiyor" (NaN) sayılır: +"" sıfır verirdi.
 const number = (text) => (text === undefined || text.trim() === "" ? NaN : Number(text));
 
+// İl merkezlerine uzak depremlerde EMSC'nin İngilizce bölge adı gelir; Türkçesi gösterilir.
+// Arşivde "Aegean Sea", canlı akışta "AEGEAN SEA" yazdığı için büyük/küçük harfe bakılmaz.
+const REGIONS = new Map(Object.entries({
+  "aegean sea": "Ege Denizi",
+  "albania": "Arnavutluk",
+  "armenia": "Ermenistan",
+  "armenia-azerbaijan-iran border region": "Ermenistan–Azerbaycan–İran sınırı",
+  "azerbaijan": "Azerbaycan",
+  "black sea": "Karadeniz",
+  "bulgaria": "Bulgaristan",
+  "caucasus region, russia": "Kafkasya, Rusya",
+  "central turkey": "Orta Anadolu",
+  "crete, greece": "Girit, Yunanistan",
+  "cyprus region": "Kıbrıs çevresi",
+  "dodecanese is.-turkey border reg": "On İki Ada–Türkiye sınırı",
+  "dodecanese islands, greece": "On İki Ada, Yunanistan",
+  "eastern mediterranean sea": "Doğu Akdeniz",
+  "eastern turkey": "Doğu Anadolu",
+  "georgia (sak'art'velo)": "Gürcistan",
+  "greece": "Yunanistan",
+  "greece-turkey border region": "Yunanistan–Türkiye sınırı",
+  "iran-iraq border region": "İran–Irak sınırı",
+  "iraq": "Irak",
+  "near the coast of syria": "Suriye kıyısı açıkları",
+  "near the coast of western turkey": "Türkiye'nin batı kıyısı açıkları",
+  "northwestern iran": "Kuzeybatı İran",
+  "syria": "Suriye",
+  "syria-iraq border region": "Suriye–Irak sınırı",
+  "turkey-iran border region": "Türkiye–İran sınırı",
+  "turkey-iraq border region": "Türkiye–Irak sınırı",
+  "turkey-syria border region": "Türkiye–Suriye sınırı",
+  "western turkey": "Batı Anadolu",
+}));
+
+// Listede olmayan ad olduğu gibi kalır.
+export const regionName = (place) => REGIONS.get(place?.trim().toLowerCase()) ?? place;
+
 export const toEvent = (r) => ({
   id: r.id, time: Date.parse(r.time), lat: number(r.lat), lon: number(r.lon), depth: number(r.depth),
-  mag: number(r.mag), magtype: r.magtype, place: r.place, province: r.province, source: r.source,
+  mag: number(r.mag), magtype: r.magtype, place: regionName(r.place), province: r.province, source: r.source,
 });
 
 // Haritaya ve sayımlara girebilmesi için zamanı, konumu ve büyüklüğü sayı olmalı.
@@ -62,7 +99,7 @@ export function fromEmsc(feature, provinces) {
   return {
     id: `emsc-${p.unid}`, time: Date.parse(p.time), lat: p.lat, lon: p.lon, depth: p.depth,
     mag: p.mag, magtype: (p.magtype || "").toUpperCase(),
-    place: near ? `${name} yakınları` : region,
+    place: near ? `${name} yakınları` : regionName(region),
     province: near && region.includes("TURKEY") ? name : "", source: "EMSC",
   };
 }

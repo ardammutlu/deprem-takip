@@ -55,7 +55,7 @@ node --test tests/*.mjs
 ## Verinin sınırları
 
 - AFAD servisi yalnızca yakın geçmişi sunduğu için eski ayların kaynağı EMSC'dir. Her kaydın kaynağı CSV'deki `source` sütununda yazar.
-- EMSC kayıtlarında il bilgisi yoktur; en yakın il merkezine göre tahmin edilir ve "yakınları" diye gösterilir.
+- EMSC kayıtlarında il bilgisi yoktur; en yakın il merkezine göre tahmin edilir ve "yakınları" diye gösterilir. İl merkezlerine uzak depremlerde EMSC'nin bölge adı sitede Türkçeye çevrilir (`Aegean Sea` → Ege Denizi); arşiv CSV'sinde özgün adı durur.
 - Canlı eşleştirme yaklaşıktır: birkaç saniye arayla olan iki artçı tek kayıt sayılabilir.
 - Bu proje bir erken uyarı sistemi değildir. Resmî bilgi için [AFAD](https://deprem.afad.gov.tr) duyurularını izleyin.
 
