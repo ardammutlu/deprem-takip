@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -234,4 +234,26 @@ test("en çok deprem kaydedilen iller sayıya, eşitlikte alfabeye göre dizilir
   assert.deepEqual(topProvinces(events), [["Van", 2], ["Bolu", 1], ["Çorum", 1], ["Denizli", 1]]);
   assert.deepEqual(topProvinces(events, 1), [["Van", 2]]);
   assert.deepEqual(topProvinces([]), []);
+});
+
+test("deprem bağlantısı zamanı ve konumu taşır, Türkiye saatine göre doğru ayı açar", () => {
+  const e = quake("afad-1", "2026-11-30T21:30:05Z", 38.99934, 43.7222); // Türkiye'de 1 Aralık 00:30
+  assert.equal(eventKey(e), "20261130213005_38.999_43.722");
+  assert.equal(eventQuery(e), "?donem=2026-12&min=0&deprem=20261130213005_38.999_43.722");
+  const [start, end] = monthRange("2026-12");
+  assert.ok(e.time >= start && e.time < end);
+  assert.deepEqual(parseEventKey(eventKey(e)), { time: e.time, lat: 38.999, lon: 43.722 });
+  for (const bad of [null, "", "afad-1", "20261330213005_38_43", "20261130213005_38", "20261130213005_a_b"]) {
+    assert.equal(parseEventKey(bad), null, String(bad));
+  }
+});
+
+test("bağlantıdaki deprem kimliği ve konumu değişse de bulunur, en yakını seçilir", () => {
+  const target = parseEventKey(eventKey(quake("emsc-9", "2026-12-14T12:00:00Z", 39, 29)));
+  const moved = quake("afad-7", "2026-12-14T12:00:03Z", 39.05, 29.02);
+  const aftershock = quake("afad-8", "2026-12-14T12:00:18Z", 39.01, 29);
+  const far = quake("afad-9", "2026-12-14T12:00:00Z", 41, 29);
+  assert.equal(findEvent([far, aftershock, moved], target).id, "afad-7");
+  assert.equal(findEvent([far], target), null);
+  assert.equal(findEvent([], target), null);
 });

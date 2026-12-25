@@ -111,6 +111,28 @@ export function mergeLive(archive, live) {
   return archive.concat(live.filter((l) => !archive.some((a) => a.id === l.id || same(a, l))));
 }
 
+// Tek bir depreme verilen bağlantının anahtarı: UTC zamanı ve konumu, "20261225123100_38.999_43.722".
+// Kimlik yazılmaz: canlı akıştaki EMSC kaydı arşive AFAD kimliğiyle girer, bağlantı kırılırdı.
+export const eventKey = (e) =>
+  [new Date(e.time).toISOString().slice(0, 19).replace(/\D/g, ""), e.lat.toFixed(3), e.lon.toFixed(3)].join("_");
+
+export function parseEventKey(text) {
+  const m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)_(-?\d{1,2}(?:\.\d+)?)_(-?\d{1,3}(?:\.\d+)?)$/.exec(text ?? "");
+  if (!m) return null;
+  const time = Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}Z`);
+  return Number.isNaN(time) ? null : { time, lat: Number(m[7]), lon: Number(m[8]) };
+}
+
+// Anahtarın gösterdiği deprem; saati ya da yeri sonradan biraz düzeltilmiş olabilir. Yoksa null.
+export function findEvent(events, target) {
+  const gap = (e) => Math.abs(e.time - target.time) / 1e3 + distanceKm(e, target);
+  return events.filter((e) => same(e, target)).sort((a, b) => gap(a) - gap(b))[0] ?? null;
+}
+
+// Depremin bağlantısı, ayının arşivini açar; "son 7 gün" deseydi bir hafta sonra bulunamazdı.
+export const eventQuery = (e) => `?${new URLSearchParams({
+  donem: monthKey(e.time + TR_OFFSET), min: "0", deprem: eventKey(e) })}`;
+
 export const monthKey = (ms) => new Date(ms).toISOString().slice(0, 7);
 
 // Arşiv dosyaları UTC ayına göredir; gösterilen aralık Türkiye saatine göre.

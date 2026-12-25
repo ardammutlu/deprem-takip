@@ -43,6 +43,7 @@ aside > section, .list { padding: 16px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-popup-content { font: 14px/1.45 system-ui, sans-serif; }
+.leaflet-popup-content .copy { min-height: 32px; margin-top: 8px; font-size: 14px; }
 .leaflet-popup-content strong { display: block; font-size: 15px; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 16px; gap: 12px; }

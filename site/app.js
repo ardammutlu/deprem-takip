@@ -1,6 +1,6 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, filtersToQuery, focusBounds, fromEmsc, median, mergeLive, monthKey,
-  fold, isValidEvent, monthRange, parseCsv, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey,
+  fold, isValidEvent, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -172,11 +172,22 @@ function drawTiles() {
 }
 
 function popup(e) {
+  const copy = el("button", { type: "button", className: "copy", textContent: "Bağlantıyı kopyala" });
+  copy.addEventListener("click", async () => {
+    const url = new URL(eventQuery(e), location.href);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      copy.textContent = "Kopyalandı";
+    } catch {
+      history.replaceState(null, "", url);
+      copy.textContent = "Adres çubuğundan kopyalayın";
+    }
+  });
   return el("div", {},
     el("strong", { textContent: `${one.format(e.mag)} ${e.magtype}` }),
     el("div", { textContent: e.place }),
     el("div", { textContent: `${fullTime(e.time)}, derinlik ${depthText(e.depth)}` }),
-    el("div", { textContent: `Kaynak: ${e.source}` }));
+    el("div", { textContent: `Kaynak: ${e.source}` }), copy);
 }
 
 function drawMap() {
@@ -199,6 +210,11 @@ function drawMap() {
   options.autoPan = false; // kullanıcının kaydırdığı harita yerinden oynamasın
   reopened.openPopup();
   options.autoPan = true;
+}
+
+function focusEvent(e) {
+  map.setView([e.lat, e.lon], 9, { animate: false });
+  markers.get(e.id)?.openPopup();
 }
 
 // İl seçimi değişince haritayı o ile yaklaştırır, seçim kalkınca bütün bölgeye döner.
@@ -300,8 +316,7 @@ function drawRows() {
     const place = el("button", { type: "button", textContent: e.place, title: "Haritada göster" });
     place.addEventListener("click", () => {
       $("map").scrollIntoView({ block: "center" });
-      map.setView([e.lat, e.lon], 9, { animate: false });
-      markers.get(e.id)?.openPopup();
+      focusEvent(e);
     });
     return el("tr", {},
       el("td", {}, dot(e.mag), one.format(e.mag)),
@@ -339,8 +354,15 @@ async function start() {
     (m) => new Option(`${monthLabel(m.month)} (${num.format(m.count)})`, m.month)));
   $("province").append(...provinces.map(([name]) => new Option(name, name)));
 
+  // Bağlantı tek bir depremi gösteriyorsa (?deprem=...) o deprem çizilince haritada açılır.
+  const wanted = parseEventKey(new URLSearchParams(location.search).get("deprem"));
+  const showWanted = () => {
+    const found = findEvent(view, wanted);
+    if (found) focusEvent(found);
+    return found;
+  };
   applyQuery();
-  saveQuery(true); // adresteki geçersiz değerleri temizle
+  if (!wanted) saveQuery(true); // adresteki geçersiz değerleri temizle
   const reset = () => { saveQuery(); shown = PAGE; return draw(); };
   for (const id of ["period", "minmag"]) $(id).addEventListener("change", reset);
   $("province").addEventListener("change", async () => { await reset(); focusProvince(); });
@@ -370,8 +392,12 @@ async function start() {
 
   await draw();
   focusProvince(); // adreste il varsa (?il=Van) haritayı ona yaklaştır
+  const shownWanted = wanted && showWanted();
   await refreshLive();
   await draw();
+  if (wanted && !shownWanted && !showWanted()) { // arşive henüz girmemişse canlı akışta aranır
+    $("status").textContent = "Bağlantıdaki deprem bulunamadı; kayıt geri çekilmiş olabilir.";
+  }
   await updateAlert();
   setInterval(async () => {
     if (document.hidden) return;
