@@ -43,7 +43,15 @@ def replace_window(data_dir: Path, events: list[Event], start: datetime, end: da
     Ekleme yerine değiştirme yapıldığı için sonradan düzeltilen büyüklükler
     güncellenir, geri çekilen kayıtlar silinir ve kaynak değişince aynı deprem
     iki kez sayılmaz. Arşiv değiştiyse True döner.
+
+    Kaynak istenen aralığın başını artık sunmuyor olabilir (AFAD'ın yalnızca son
+    birkaç günü verdiği oldu). Gelen ilk depremden öncesi bu yüzden silinmez; yoksa
+    arşiv her çalışmada en eski gününden başlayarak eksilirdi.
     """
+    if not events:
+        return False
+    start = max(start, min(e.time for e in events))
+    ids = {e.id for e in events}
     fresh = defaultdict(list)
     for event in events:
         fresh[f"{event.time:%Y-%m}"].append(event)
@@ -51,7 +59,8 @@ def replace_window(data_dir: Path, events: list[Event], start: datetime, end: da
     for month in _months(start, end):
         path = data_dir / f"{month}.csv"
         before = path.read_bytes() if path.exists() else None
-        kept = [e for e in read_month(path) if not start <= e.time <= end]
+        # Saati düzeltilip aralığa giren kaydın eski hali de kalmasın.
+        kept = [e for e in read_month(path) if not start <= e.time <= end and e.id not in ids]
         merged = kept + fresh[month]
         if before is None and not merged:
             continue

@@ -25,7 +25,7 @@ EMSC ──┘   (6 saatte bir)                                      │
 ```
 
 - **Yedekli kaynak.** Önce AFAD denenir; yanıt vermezse ya da boş dönerse EMSC kullanılır.
-- **Düzeltmeler yansır.** Her çalışmada son 7 gün eklenmez, baştan yazılır. Böylece sonradan değişen büyüklükler güncellenir, geri çekilen kayıtlar silinir.
+- **Düzeltmeler yansır.** Her çalışmada son 7 gün eklenmez, baştan yazılır. Böylece sonradan değişen büyüklükler güncellenir, geri çekilen kayıtlar silinir. Kaynağın artık sunmadığı günlere dokunulmaz: AFAD bazen yalnızca son birkaç günü verir, öncesi arşivde kalır.
 - **Çift kayıt yok.** Canlı akıştaki bir deprem, arşivde 20 saniye ve 100 km yakınında bir kayıt varsa yeniden eklenmez.
 - **Bağımlılık yok.** Toplayıcı yalnızca Python standart kütüphanesini, site ise düz JavaScript ve Leaflet kullanır.
 

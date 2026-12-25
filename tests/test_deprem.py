@@ -121,6 +121,23 @@ class StoreTest(unittest.TestCase):
         saved = {e.id: e.mag for e in read_month(self.dir / "2026-12.csv")}
         self.assertEqual(saved, {"eski": 2.0, "a": 3.1})
 
+    def test_days_missing_from_source_stay_in_archive(self):
+        start, end = utc(2026, 12, 13), utc(2026, 12, 20)
+        week = [event(f"g{day}", utc(2026, 12, day)) for day in range(13, 20)]
+        replace_window(self.dir, week, start, end)
+        # Kaynak yalnızca 17'sinden sonrasını veriyor; 18'indeki kaydı da geri çekmiş.
+        replace_window(self.dir, [week[4], week[6]], start, end)
+        saved = [e.id for e in read_month(self.dir / "2026-12.csv")]
+        self.assertEqual(saved, ["g13", "g14", "g15", "g16", "g17", "g19"])
+        self.assertFalse(replace_window(self.dir, [], start, end))
+        self.assertEqual(len(read_month(self.dir / "2026-12.csv")), 6)
+
+    def test_corrected_time_does_not_duplicate(self):
+        end = utc(2026, 12, 20)
+        replace_window(self.dir, [event("a", utc(2026, 12, 10))], utc(2026, 12, 9), end)
+        replace_window(self.dir, [event("a", utc(2026, 12, 10, 0, 0, 5))], utc(2026, 12, 9), end)
+        self.assertEqual([e.time.second for e in read_month(self.dir / "2026-12.csv")], [5])
+
     def test_unchanged_window_reports_false(self):
         window = utc(2026, 12, 1), utc(2026, 12, 31)
         self.assertTrue(replace_window(self.dir, [event()], *window))
