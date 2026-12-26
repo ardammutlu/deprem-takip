@@ -1,13 +1,18 @@
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
+from deprem.__main__ import main
 from deprem.geo import distance_km, nearest_province, provinces
 from deprem.model import Event, parse_utc
 from deprem.sources import SourceError, collect, parse_afad, parse_emsc
-from deprem.store import read_month, replace_window
+from deprem.store import read_month, replace_window, write_index
 
 AFAD = {
     "eventID": "737197", "location": "Simav (Kütahya)", "latitude": "39.13833",
@@ -148,6 +153,38 @@ class StoreTest(unittest.TestCase):
         events = [event("a", t), event("b", t + timedelta(minutes=2))]
         replace_window(self.dir, events, utc(2026, 12, 30), utc(2027, 1, 2))
         self.assertEqual([e.id for e in read_month(self.dir / "2027-01.csv")], ["b"])
+
+
+class BackfillTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+
+    def run_main(self, *argv, events=()):
+        with mock.patch("deprem.__main__.collect", return_value=("EMSC", list(events))) as collect, \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            main([*argv, "--out", str(self.dir)])
+        return collect.call_args.args
+
+    def test_gap_is_filled_and_neighbours_kept(self):
+        around = [event("once", utc(2025, 12, 1, 13)), event("sonra", utc(2025, 12, 3, 20, 29, 29))]
+        replace_window(self.dir, around, utc(2025, 12, 1), utc(2025, 12, 4))
+        write_index(self.dir, utc(2025, 12, 10), "AFAD")
+        window = self.run_main("--since", "2025-12-01T13:00:01", "--until", "2025-12-03T20:29:28",
+                               events=[event("eksik", utc(2025, 12, 2, 8))])
+        self.assertEqual(window, (utc(2025, 12, 1, 13, 0, 1), utc(2025, 12, 3, 20, 29, 28)))
+        saved = [e.id for e in read_month(self.dir / "2025-12.csv")]
+        self.assertEqual(saved, ["once", "eksik", "sonra"])
+        index = json.loads((self.dir / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual((index["updated"], index["source"]), ("2025-12-10T00:00:00Z", "AFAD"))
+        self.assertEqual(index["months"][0]["count"], 3)
+
+    def test_invalid_windows_are_rejected(self):
+        for argv in (["--until", "2025-12-03"], ["--since", "2025-12-03", "--until", "2025-12-02"],
+                     ["--since", "2025-12-03", "--until", "2999-01-01"]):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit):
+                self.run_main(*argv)
 
 
 if __name__ == "__main__":

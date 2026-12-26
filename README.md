@@ -36,6 +36,7 @@ Python 3.11 veya üstü gerekir.
 ```bash
 python3 -m deprem                      # son 7 günü yenile
 python3 -m deprem --since 2026-01-01   # geçmişi indir
+python3 -m deprem --since 2026-12-01T13:54:23 --until 2026-12-03T20:29:28   # arşivdeki bir boşluğu doldur (UTC)
 python3 -m http.server -d site 8000    # http://localhost:8000
 ```
 
