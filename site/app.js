@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey,
   fold, isValidEvent, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
@@ -157,6 +157,7 @@ async function draw() {
     .filter((e) => e.mag >= min && (!province || e.province === province));
   showStatus();
   drawTiles();
+  drawLegend();
   drawMap();
   shownRange = [start, end];
   drawTime(start, end);
@@ -169,6 +170,12 @@ function drawTiles() {
   $("t-count").textContent = num.format(view.length);
   $("t-max").textContent = view.length ? one.format(view.reduce((m, e) => Math.max(m, e.mag), -9)) : "–";
   $("t-depth").textContent = depth === null ? "–" : `${num.format(Math.round(depth))} km`;
+}
+
+function drawLegend() {
+  const counts = countByMagnitude(view, TIERS.map((t) => t.min));
+  $("legend").replaceChildren(...TIERS.map((t, i) =>
+    el("span", {}, dot(t.min), `${t.label} `, el("b", { textContent: num.format(counts[i]) }))).reverse());
 }
 
 function popup(e) {
@@ -342,7 +349,6 @@ function download() {
 const slug = (text) => fold(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function start() {
-  $("legend").append(...[...TIERS].reverse().map((t) => el("span", {}, dot(t.min), t.label)));
   try {
     [index, provinces] = await Promise.all([
       getJson(`data/index.json?t=${Date.now()}`), getJson("iller.json")]);

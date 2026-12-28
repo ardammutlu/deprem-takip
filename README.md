@@ -10,6 +10,7 @@ Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi
 - Büyüklüğe ve ile göre filtreleme; il seçilince harita o ile ve oradaki depremlere yaklaşır; filtreler adres çubuğunda tutulur, yani bağlantı paylaşılabilir (`?donem=30g&min=4&il=İzmir`)
 - İlçe ya da yer adıyla arama (`?ara=Sındırgı`); büyük harf ve Türkçe karakter farkı gözetilmez
 - Tek bir depreme bağlantı: haritadaki bilgi kutusunda "Bağlantıyı kopyala"; açan kişi haritayı o depreme yaklaşmış görür
+- Haritanın lejantında her büyüklük aralığındaki deprem sayısı
 - Listeyi zamana, büyüklüğe ya da derinliğe göre (en sığ, en derin) sıralama
 - Günlük deprem sayısı ve en çok deprem kaydedilen iller; ilin adına tıklayınca yalnızca o il gösterilir, yeniden tıklayınca bütün bölgeye dönülür
 - Sayfa açıkken iki dakikada bir yenilenen canlı akış; son 24 saatte 4 ve üzeri deprem olduysa üstte uyarı bandı

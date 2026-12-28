@@ -38,8 +38,9 @@ aside > section, .list { padding: 16px; }
 
 .map-wrap { position: relative; overflow: hidden; min-height: 560px; }
 #map { position: absolute; inset: 0; z-index: 0; background: var(--page); }
-.legend { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: flex; gap: 12px; padding: 6px 10px; border-radius: 6px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
-.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 2px 12px; max-width: calc(100% - 20px); padding: 6px 10px; border-radius: 6px; background: var(--surface); color: var(--ink-2); font-size: 13px; }
+.legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-popup-content { font: 14px/1.45 system-ui, sans-serif; }

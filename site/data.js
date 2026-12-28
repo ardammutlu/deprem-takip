@@ -162,6 +162,17 @@ export function median(values) {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
+// Her büyüklük basamağındaki deprem sayısı. `mins`: basamakların alt sınırları, büyükten küçüğe;
+// her deprem yalnızca girdiği ilk basamakta sayılır.
+export function countByMagnitude(events, mins) {
+  const counts = mins.map(() => 0);
+  for (const { mag } of events) {
+    const i = mins.findIndex((min) => mag >= min);
+    if (i >= 0) counts[i]++;
+  }
+  return counts;
+}
+
 // En çok deprem kaydedilen iller: [ad, sayı]. İli bilinmeyenler sayılmaz.
 export function topProvinces(events, limit = 8) {
   const counts = new Map();

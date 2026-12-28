@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, parseEventKey, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -35,6 +35,12 @@ test("bölge adı olmayan EMSC kaydı akışı bozmaz", () => {
   assert.equal(e.place, "");
   assert.equal(e.province, "");
   assert.ok(isValidEvent(e));
+});
+
+test("depremler büyüklük basamaklarına göre sayılır", () => {
+  const events = [5.4, 5, 4.9, 3, 2.9, 0.4, -0.2].map((mag) => ({ mag }));
+  assert.deepEqual(countByMagnitude(events, [5, 4, 3, -9]), [2, 1, 1, 3]);
+  assert.deepEqual(countByMagnitude([], [5, 4, 3, -9]), [0, 0, 0, 0]);
 });
 
 test("EMSC'nin İngilizce bölge adları Türkçe gösterilir", () => {
