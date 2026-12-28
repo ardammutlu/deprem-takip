@@ -7,6 +7,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .feed import write_feed
 from .model import TIME_FORMAT, parse_utc
 from .sources import collect
 from .store import replace_window, write_index
@@ -48,8 +49,9 @@ def main(argv: list[str] | None = None) -> None:
     source, events = collect(start, end)
     if replace_window(args.out, events, start, end):
         # Eski bir aralığı doldurmak arşivi bugüne getirmez; son güncelleme bilgisi değişmez.
-        updated = _last_update(args.out) if args.until else None
-        write_index(args.out, *(updated or (now, source)))
+        updated, origin = (_last_update(args.out) if args.until else None) or (now, source)
+        write_index(args.out, updated, origin)
+        write_feed(args.out, updated)
         print(f"{source}: {len(events)} deprem, arşiv güncellendi")
     else:
         print(f"{source}: {len(events)} deprem, değişiklik yok")

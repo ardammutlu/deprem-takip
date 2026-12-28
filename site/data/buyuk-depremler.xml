@@ -1,0 +1,137 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Deprem Takip: 4 ve üzeri depremler</title>
+  <id>https://ardammutlu.github.io/deprem-takip/</id>
+  <updated>2026-12-28T06:24:41Z</updated>
+  <link href="https://ardammutlu.github.io/deprem-takip/" />
+  <link rel="self" type="application/atom+xml" href="https://ardammutlu.github.io/deprem-takip/data/buyuk-depremler.xml" />
+  <author>
+    <name>Deprem Takip</name>
+  </author>
+  <entry>
+    <title>4,4 - Muradiye (Van)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739313</id>
+    <updated>2026-12-28T05:54:47Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261228055447_38.938_43.721" />
+    <summary>28 Aralık 2026 08:54 (TSİ), büyüklük 4,4 MW, derinlik 13,4 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,5 - Ege Denizi - [159.00 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739290</id>
+    <updated>2026-12-28T00:29:08Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261228002908_35.529_26.420" />
+    <summary>28 Aralık 2026 03:29 (TSİ), büyüklük 4,5 MW, derinlik 6,1 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,8 - Ege Denizi</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739280</id>
+    <updated>2026-12-27T22:30:33Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261227223033_35.330_26.334" />
+    <summary>28 Aralık 2026 01:30 (TSİ), büyüklük 4,8 MW, derinlik 6,5 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>5,0 - Ege Denizi - [168.97 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739275</id>
+    <updated>2026-12-27T22:04:05Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261227220405_35.471_26.330" />
+    <summary>28 Aralık 2026 01:04 (TSİ), büyüklük 5,0 MW, derinlik 6,8 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,8 - Ege Denizi - [147.05 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739271</id>
+    <updated>2026-12-27T21:06:45Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261227210645_35.444_26.906" />
+    <summary>28 Aralık 2026 00:06 (TSİ), büyüklük 4,8 MW, derinlik 7,0 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,0 - Ege Denizi, Midilli Adası (Lesvos) - [28.42 km] Dikili (İzmir)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-738661</id>
+    <updated>2026-12-23T03:49:55Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261223034955_39.044_26.497" />
+    <summary>23 Aralık 2026 06:49 (TSİ), büyüklük 4,0 MW, derinlik 15,8 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>5,4 - Muradiye (Van)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-738308</id>
+    <updated>2026-12-21T12:40:36Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261221124036_38.971_43.708" />
+    <summary>21 Aralık 2026 15:40 (TSİ), büyüklük 5,4 MW, derinlik 13,7 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,2 - Doğanşehir (Malatya)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-738095</id>
+    <updated>2026-12-20T13:06:47Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261220130647_38.175_37.837" />
+    <summary>20 Aralık 2026 16:06 (TSİ), büyüklük 4,2 MW, derinlik 7,6 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>5,7 - Muradiye (Van)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737783</id>
+    <updated>2026-12-19T21:36:21Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261219213621_38.937_43.756" />
+    <summary>20 Aralık 2026 00:36 (TSİ), büyüklük 5,7 MW, derinlik 10,2 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,0 - Akdeniz - Fethiye Körfezi - [03.10 km] Fethiye (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737777</id>
+    <updated>2026-12-19T20:43:14Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261219204314_36.475_29.083" />
+    <summary>19 Aralık 2026 23:43 (TSİ), büyüklük 4,0 MW, derinlik 25,1 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,2 - Ege Denizi - [62.93 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737729</id>
+    <updated>2026-12-19T08:30:48Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261219083048_36.356_26.883" />
+    <summary>19 Aralık 2026 11:30 (TSİ), büyüklük 4,2 MW, derinlik 51,7 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,0 - Ege Denizi - [124.17 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737721</id>
+    <updated>2026-12-19T06:17:05Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261219061705_35.745_26.717" />
+    <summary>19 Aralık 2026 09:17 (TSİ), büyüklük 4,0 ML, derinlik 21,5 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,0 - Sındırgı (Balıkesir)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737389</id>
+    <updated>2026-12-16T14:36:38Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261216143638_39.193_28.187" />
+    <summary>16 Aralık 2026 17:36 (TSİ), büyüklük 4,0 MW, derinlik 7,0 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,7 - Pütürge (Malatya)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-737356</id>
+    <updated>2026-12-16T10:45:35Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261216104535_38.282_38.797" />
+    <summary>16 Aralık 2026 13:45 (TSİ), büyüklük 4,7 MW, derinlik 9,7 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,3 - Merkez (Bolu)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-736863</id>
+    <updated>2026-12-11T05:01:58Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261211050158_40.817_31.662" />
+    <summary>11 Aralık 2026 08:01 (TSİ), büyüklük 4,3 MW, derinlik 7,0 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,3 - Khoy, West Azarbaijan (İran) - [50.18 km] Özalp (Van)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-736526</id>
+    <updated>2026-12-07T14:24:32Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261207142432_38.712_44.832" />
+    <summary>7 Aralık 2026 17:24 (TSİ), büyüklük 4,3 MW, derinlik 7,0 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>4,0 - Akdeniz - [08.38 km] Samandağ (Hatay)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-736230</id>
+    <updated>2026-12-04T06:03:52Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261204060352_36.046_35.881" />
+    <summary>4 Aralık 2026 09:03 (TSİ), büyüklük 4,0 MW, derinlik 11,8 km. Kaynak: AFAD</summary>
+  </entry>
+  <entry>
+    <title>5,4 - Çorum yakınları</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/emsc-20261203_0000160</id>
+    <updated>2026-12-03T12:01:42Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261203120142_40.871_34.386" />
+    <summary>3 Aralık 2026 15:01 (TSİ), büyüklük 5,4 MW, derinlik 12,0 km. Kaynak: EMSC</summary>
+  </entry>
+</feed>

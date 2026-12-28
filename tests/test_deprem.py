@@ -7,8 +7,10 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree as ET
 
 from deprem.__main__ import main
+from deprem.feed import FILE, build_feed, event_link, write_feed
 from deprem.geo import distance_km, nearest_province, provinces
 from deprem.model import Event, parse_utc
 from deprem.sources import SourceError, collect, parse_afad, parse_emsc
@@ -155,6 +157,44 @@ class StoreTest(unittest.TestCase):
         self.assertEqual([e.id for e in read_month(self.dir / "2027-01.csv")], ["b"])
 
 
+class FeedTest(unittest.TestCase):
+    NS = {"a": "http://www.w3.org/2005/Atom"}
+
+    def texts(self, body, path):
+        return [node.text for node in ET.fromstring(body).findall(path, self.NS)]
+
+    def test_only_recent_strong_events_newest_first(self):
+        now = utc(2026, 12, 28)
+        events = [
+            event("eski", utc(2026, 11, 20), mag=5.0), event("kucuk", utc(2026, 12, 20), mag=3.9),
+            event("once", utc(2026, 12, 20), mag=4.0), event("sonra", utc(2026, 12, 27), mag=4.4),
+        ]
+        ids = self.texts(build_feed(events, now), "a:entry/a:id")
+        self.assertEqual([i.rsplit("/", 1)[1] for i in ids], ["sonra", "once"])
+        self.assertEqual(self.texts(build_feed([], now), "a:entry/a:id"), [])
+
+    def test_entry_text_and_escaping(self):
+        quake = replace(event("a", utc(2026, 12, 31, 22, 5), mag=4.4), place="A & <B>", depth=13.4, magtype="MW")
+        body = build_feed([quake], utc(2027, 1, 1))
+        self.assertEqual(self.texts(body, "a:entry/a:title"), ["4,4 - A & <B>"])
+        self.assertTrue(self.texts(body, "a:entry/a:summary")[0].startswith(
+            "1 Ocak 2027 01:05 (TSİ), büyüklük 4,4 MW, derinlik 13,4 km."))
+
+    def test_link_matches_site(self):
+        """tests/data.test.mjs aynı depremde aynı bağlantıyı bekler."""
+        quake = replace(event("a", utc(2026, 11, 30, 21, 30, 5)), lat=38.9993, lon=43.7218)
+        self.assertTrue(event_link(quake).endswith("/?donem=2026-12&min=0&deprem=20261130213005_38.999_43.722"))
+
+    def test_reads_every_month_in_window(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            events = [event("subat", utc(2027, 2, 10), mag=4.1), event("ocak", utc(2027, 1, 31), mag=4.1),
+                      event("mart", utc(2027, 3, 1), mag=4.1)]
+            replace_window(data, events, utc(2027, 1, 1), utc(2027, 3, 2))
+            write_feed(data, utc(2027, 3, 1, 12))
+            self.assertEqual(len(self.texts((data / FILE).read_bytes(), "a:entry/a:id")), 3)
+
+
 class BackfillTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -179,6 +219,7 @@ class BackfillTest(unittest.TestCase):
         index = json.loads((self.dir / "index.json").read_text(encoding="utf-8"))
         self.assertEqual((index["updated"], index["source"]), ("2025-12-10T00:00:00Z", "AFAD"))
         self.assertEqual(index["months"][0]["count"], 3)
+        self.assertTrue((self.dir / FILE).exists())
 
     def test_invalid_windows_are_rejected(self):
         for argv in (["--until", "2025-12-03"], ["--since", "2025-12-03", "--until", "2025-12-02"],
