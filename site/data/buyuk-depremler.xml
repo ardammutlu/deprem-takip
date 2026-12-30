@@ -2,12 +2,19 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Deprem Takip: 4 ve üzeri depremler</title>
   <id>https://ardammutlu.github.io/deprem-takip/</id>
-  <updated>2026-12-30T06:19:37Z</updated>
+  <updated>2026-12-30T19:29:14Z</updated>
   <link href="https://ardammutlu.github.io/deprem-takip/" />
   <link rel="self" type="application/atom+xml" href="https://ardammutlu.github.io/deprem-takip/data/buyuk-depremler.xml" />
   <author>
     <name>Deprem Takip</name>
   </author>
+  <entry>
+    <title>4,0 - Ege Denizi - [135.92 km] Datça (Muğla)</title>
+    <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739590</id>
+    <updated>2026-12-30T06:25:46Z</updated>
+    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261230062546_35.607_26.752" />
+    <summary>30 Aralık 2026 09:25 (TSİ), büyüklük 4,0 MW, derinlik 5,1 km. Kaynak: AFAD</summary>
+  </entry>
   <entry>
     <title>4,8 - Ege Denizi - [144.13 km] Datça (Muğla)</title>
     <id>tag:ardammutlu.github.io,2026:deprem-takip/afad-739341</id>
