@@ -155,6 +155,12 @@ export function bucket(events, start, end, size) {
   return bins;
 }
 
+// Sayım grafiğinin üst sınırı. Eksenin ortasına yarısı yazılır; "2,5 deprem" çıkmasın diye hep çift sayıdır.
+export function niceMax(value) {
+  const scale = 10 ** Math.floor(Math.log10(Math.max(value, 1)));
+  return [1, 2, 4, 5, 6, 10].map((n) => n * scale).find((n) => n >= value && n % 2 === 0);
+}
+
 // Derinliği bilinmeyen kayıtlar (NaN, null) hesaba katılmaz; yoksa sonuç NaN olurdu.
 export function median(values) {
   const s = values.filter(Number.isFinite).sort((a, b) => a - b), mid = s.length >> 1;

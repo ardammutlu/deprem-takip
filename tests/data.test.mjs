@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, parseCsv, parseEventKey, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, niceMax, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -84,6 +84,14 @@ test("günler Türkiye saatine göre ayrılır", () => {
   const bins = bucket([quake("a", "2026-12-01T20:59:00Z"), quake("b", "2026-12-01T21:00:00Z")], start, end, DAY);
   assert.equal(bins.length, 31);
   assert.deepEqual(bins.slice(0, 3).map((b) => b.count), [1, 1, 0]);
+});
+
+test("grafiğin üst sınırı bütün sütunları kapsar, yarısı da tam sayıdır", () => {
+  assert.deepEqual([0, 1, 2, 3, 5, 6, 7, 10, 41, 55].map(niceMax), [2, 2, 2, 4, 6, 6, 10, 10, 50, 60]);
+  for (let value = 0; value <= 3000; value++) {
+    const max = niceMax(value);
+    assert.ok(max >= value && Number.isInteger(max / 2), `${value} -> ${max}`);
+  }
 });
 
 test("saatlik kutular bütün olayları sayar", () => {

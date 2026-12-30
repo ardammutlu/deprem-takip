@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
   fold, isValidEvent, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
@@ -242,11 +242,6 @@ function svg(tag, attrs, ...children) {
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
   node.append(...children);
   return node;
-}
-
-function niceMax(value) {
-  const step = [1, 2, 4, 5, 10].map((n) => n * 10 ** Math.floor(Math.log10(Math.max(value, 1))));
-  return Math.max(2, step.find((n) => n >= value));
 }
 
 function drawTime(start, end) {
