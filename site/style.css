@@ -57,6 +57,11 @@ aside > section, .list { padding: 16px; }
 .chart .bar { fill: var(--bar); }
 .chart .hit { fill: transparent; }
 .chart g:hover .bar { opacity: .75; }
+#clear-day { margin-top: 8px; font-size: 13px; }
+.chart g[role="button"] { cursor: pointer; }
+.chart g:focus-visible { outline: none; }
+.chart g:focus-visible .hit { stroke: var(--bar); stroke-width: 2; }
+.chart .picked g:not([aria-pressed="true"]) .bar { opacity: .35; }
 .hbars { display: grid; grid-template-columns: max-content 1fr; gap: 7px 10px; align-items: center; font-size: 14px; }
 .hbars button[aria-pressed="true"] { font-weight: 600; }
 .hbars .track { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }

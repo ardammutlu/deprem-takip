@@ -12,6 +12,7 @@ Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi
 - Tek bir depreme bağlantı: haritadaki bilgi kutusunda "Bağlantıyı kopyala"; açan kişi haritayı o depreme yaklaşmış görür
 - Haritanın lejantında her büyüklük aralığındaki deprem sayısı
 - Listeyi zamana, büyüklüğe ya da derinliğe göre (en sığ, en derin) sıralama
+- Günlük grafikte bir güne tıklayınca harita ve liste o günü gösterir (`?donem=2026-12&gun=2026-12-25`)
 - Günlük deprem sayısı ve en çok deprem kaydedilen iller; ilin adına tıklayınca yalnızca o il gösterilir, yeniden tıklayınca bütün bölgeye dönülür
 - Sayfa açıkken iki dakikada bir yenilenen canlı akış; son 24 saatte 4 ve üzeri deprem olduysa üstte uyarı bandı
 - Son 30 günün 4 ve üzeri depremleri için [Atom beslemesi](https://ardammutlu.github.io/deprem-takip/data/buyuk-depremler.xml); akış okuyucuyla izlenebilir, 6 saatte bir güncellenir

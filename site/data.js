@@ -161,6 +161,14 @@ export function niceMax(value) {
   return [1, 2, 4, 5, 6, 10].map((n) => n * scale).find((n) => n >= value && n % 2 === 0);
 }
 
+// Grafikte seçilen gün: "2026-12-25" -> o günün [başı, sonu) (Türkiye saati). Takvimde yoksa null.
+export function dayRange(text) {
+  const start = /^\d{4}-\d\d-\d\d$/.test(text ?? "") ? Date.parse(`${text}T00:00:00Z`) : NaN;
+  if (Number.isNaN(start) || new Date(start).toISOString().slice(0, 10) !== text) return null;
+  return [start - TR_OFFSET, start - TR_OFFSET + DAY];
+}
+export const dayKey = (ms) => new Date(ms + TR_OFFSET).toISOString().slice(0, 10);
+
 // Derinliği bilinmeyen kayıtlar (NaN, null) hesaba katılmaz; yoksa sonuç NaN olurdu.
 export function median(values) {
   const s = values.filter(Number.isFinite).sort((a, b) => a - b), mid = s.length >> 1;
@@ -201,10 +209,10 @@ export function searchPlaces(events, text) {
 }
 
 // Filtreler adres çubuğunda tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır.
-export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", search: "", sort: "time" };
+export const FILTER_DEFAULTS = { period: "7", minmag: "2", province: "", search: "", day: "", sort: "time" };
 // Adres çubuğundaki adı -> sıralama seçeneği
 const SORT_KEYS = { yeni: "time", buyuk: "mag", sig: "shallow", derin: "deep" };
-const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", search: "ara", sort: "sira" };
+const FILTER_KEYS = { period: "donem", minmag: "min", province: "il", search: "ara", day: "gun", sort: "sira" };
 
 const SEARCH_MAX = 60; // index.html'deki maxlength ile aynı
 
@@ -231,6 +239,7 @@ export function queryToFilters(search, allowed) {
     let value = query.get(key);
     if (value === null) continue;
     if (name === "search") { filters.search = value.trim().slice(0, SEARCH_MAX); continue; } // serbest metin
+    if (name === "day") { if (dayRange(value)) filters.day = value; continue; }
     if (name === "period") value = value.replace(/g$/i, "");
     if (name === "minmag") value = String(Number(value.replace(",", ".")));
     if (name === "sort") value = SORT_KEYS[value] ?? value;

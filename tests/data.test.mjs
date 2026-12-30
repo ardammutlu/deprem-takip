@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, niceMax, parseCsv, parseEventKey, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, niceMax, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -94,6 +94,25 @@ test("grafiğin üst sınırı bütün sütunları kapsar, yarısı da tam sayı
   }
 });
 
+test("seçilen gün Türkiye saatiyle başlar, grafikteki sütunla aynı depremleri kapsar", () => {
+  assert.deepEqual(dayRange("2026-12-25"), [at("2026-12-24T21:00:00Z"), at("2026-12-25T21:00:00Z")]);
+  for (const bad of ["", null, undefined, "2026-02-30", "2026-13-01", "25.12.2026", "2026-12-25T00"]) {
+    assert.equal(dayRange(bad), null, String(bad));
+  }
+  const events = [quake("a", "2026-12-24T20:59:59Z"), quake("b", "2026-12-24T21:00:00Z"), quake("c", "2026-12-25T20:59:59Z")];
+  for (const bin of bucket(events, at("2026-12-23T10:00:00Z"), at("2026-12-26T10:00:00Z"), DAY)) {
+    const [start, end] = dayRange(dayKey(bin.start));
+    assert.equal(start, bin.start);
+    assert.equal(events.filter((e) => e.time >= start && e.time < end).length, bin.count);
+  }
+});
+
+test("seçilen gün adreste tutulur, bozuk gün yok sayılır", () => {
+  assert.equal(filtersToQuery({ ...FILTER_DEFAULTS, day: "2026-12-25" }), "?gun=2026-12-25");
+  assert.equal(queryToFilters("?gun=2026-12-25", {}).day, "2026-12-25");
+  assert.equal(queryToFilters("?gun=2026-02-30", {}).day, "");
+});
+
 test("saatlik kutular bütün olayları sayar", () => {
   const end = at("2026-12-14T12:30:00Z");
   const bins = bucket([quake("a", "2026-12-13T12:31:00Z"), quake("b", "2026-12-14T12:29:00Z")], end - DAY, end, HOUR);
@@ -136,7 +155,7 @@ const allowed = {
 };
 
 test("filtreler adrese yazılır ve geri okunur", () => {
-  const filters = { period: "30", minmag: "4", province: "İzmir", search: "Seferihisar", sort: "mag" };
+  const filters = { period: "30", minmag: "4", province: "İzmir", search: "Seferihisar", day: "2026-12-25", sort: "mag" };
   const query = filtersToQuery(filters);
   assert.equal(new URLSearchParams(query).get("donem"), "30g");
   assert.equal(new URLSearchParams(query).get("il"), "İzmir");

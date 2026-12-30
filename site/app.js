@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
   fold, isValidEvent, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
@@ -40,6 +40,7 @@ function dot(mag) {
 }
 
 let index, shownRange, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
+let day = "", base = []; // grafikte seçilen gün ve gün süzgecinden önceki depremler
 const cache = new Map();
 const markers = new Map();
 
@@ -108,13 +109,14 @@ function showStatus() {
 // Filtre alanlarının id'leri filtre adlarıyla aynı.
 const FILTERS = Object.keys(FILTER_DEFAULTS).filter((id) => $(id)); // önbellekteki eski sayfada arama kutusu olmayabilir
 const searchText = () => $("search")?.value ?? "";
-const currentFilters = () => Object.fromEntries(FILTERS.map((id) => [id, $(id).value]));
+const currentFilters = () => ({ ...Object.fromEntries(FILTERS.map((id) => [id, $(id).value])), day });
 
 function applyQuery() {
   const allowed = Object.fromEntries(
     FILTERS.map((id) => [id, new Set([...($(id).options ?? [])].map((o) => o.value))]));
   const filters = queryToFilters(location.search, allowed);
   for (const id of FILTERS) $(id).value = filters[id];
+  day = filters.day;
 }
 
 function saveQuery(replace = false) {
@@ -153,8 +155,10 @@ async function draw() {
   }
   if (id !== drawId) return; // bu arada filtre değişti
   const min = +$("minmag").value, province = $("province").value;
-  view = searchPlaces(events, searchText())
+  base = searchPlaces(events, searchText())
     .filter((e) => e.mag >= min && (!province || e.province === province));
+  const picked = pickedDay(start, end);
+  view = picked ? base.filter((e) => e.time >= picked[0] && e.time < picked[1]) : base;
   showStatus();
   drawTiles();
   drawLegend();
@@ -163,6 +167,19 @@ async function draw() {
   drawTime(start, end);
   drawProvinces();
   drawRows();
+}
+
+// Seçilen günün aralığı. Gün ekrandaki dönemin dışındaysa ya da grafik saatlikse seçim yok sayılır.
+function pickedDay(start, end) {
+  const picked = dayRange(day);
+  return picked && end - start > DAY && picked[1] > start && picked[0] < end ? picked : null;
+}
+
+function pickDay(key) {
+  day = key;
+  saveQuery();
+  shown = PAGE;
+  return draw();
 }
 
 function drawTiles() {
@@ -246,14 +263,16 @@ function svg(tag, attrs, ...children) {
 
 function drawTime(start, end) {
   const hourly = end - start <= DAY;
-  const bins = bucket(view, start, end, hourly ? HOUR : DAY);
+  const bins = bucket(base, start, end, hourly ? HOUR : DAY);
+  const picked = pickedDay(start, end) ? day : "";
   $("time-title").textContent = hourly ? "Saatlik deprem sayısı" : "Günlük deprem sayısı";
   const W = $("chart-time").clientWidth || 320, H = 150, left = 34, bottom = 20, top = 8;
   const max = niceMax(Math.max(...bins.map((b) => b.count)));
   const y = (v) => top + (H - top - bottom) * (1 - v / max);
   const slot = (W - left) / bins.length, width = Math.min(24, Math.max(1, slot - 2));
   const label = hourly ? hourLabel : dayLabel;
-  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: hourly ? "img" : "group",
+    class: picked ? "picked" : "",
     "aria-label": `${$("time-title").textContent}, en yüksek ${Math.max(...bins.map((b) => b.count))}` });
   for (const v of [0, max / 2, max]) {
     const text = svg("text", { x: left - 6, y: y(v) + 4, "text-anchor": "end" });
@@ -270,6 +289,11 @@ function drawTime(start, end) {
     }
     group.append(svg("rect", { class: "hit", x: left + i * slot, y: 0, width: slot, height: H - bottom }));
     tooltip(group, `${label(b.start)}: ${num.format(b.count)} deprem`);
+    if (!hourly) {
+      const key = dayKey(b.start);
+      dayButton(group, key, `${label(b.start)}: ${num.format(b.count)} deprem`, picked);
+      group.setAttribute("tabindex", key === (picked || dayKey(bins.at(-1).start)) ? 0 : -1);
+    }
     root.append(group);
     if (i % every === 0) {
       const text = svg("text", { x: left + (i + 0.5) * slot, y: H - 4, "text-anchor": "middle" });
@@ -277,7 +301,34 @@ function drawTime(start, end) {
       root.append(text);
     }
   });
-  $("chart-time").replaceChildren(root);
+  const chart = $("chart-time"), focusedDay = chart.contains(document.activeElement) && document.activeElement.dataset.day;
+  chart.replaceChildren(root);
+  if (focusedDay) root.querySelector(`[data-day="${focusedDay}"]`)?.focus({ preventScroll: true }); // yeniden çizim odağı düşürmesin
+  const clear = $("clear-day");
+  if (!clear) return; // önbellekte eski sayfa kalmışsa
+  clear.hidden = !picked;
+  clear.textContent = picked ? `${dayLabel(dayRange(picked)[0])} seçili, bütün günleri göster` : "";
+}
+
+// Günlük sütun: tıklanınca harita ve liste o günle sınırlanır, yeniden tıklanınca açılır.
+// Tab grafiğe tek adımda girer; günler arasında sağ ve sol oklarla gezilir.
+function dayButton(group, key, name, picked) {
+  group.dataset.day = key;
+  group.setAttribute("role", "button");
+  group.setAttribute("aria-label", name);
+  group.setAttribute("aria-pressed", key === picked);
+  group.addEventListener("click", () => pickDay(key === picked ? "" : key));
+  group.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pickDay(key === picked ? "" : key); return; }
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const days = [...group.parentNode.querySelectorAll("[data-day]")];
+    const next = step && days[days.indexOf(group) + step];
+    if (!next) return;
+    event.preventDefault();
+    group.setAttribute("tabindex", -1);
+    next.setAttribute("tabindex", 0);
+    next.focus();
+  });
 }
 
 function tooltip(node, text) {
@@ -335,7 +386,7 @@ function drawRows() {
 function download() {
   const sorted = sortEvents(view, $("sort").value);
   const url = URL.createObjectURL(new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" }));
-  const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`,
+  const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`, shownRange && pickedDay(...shownRange) && day,
     $("province").value && slug($("province").value), slug(searchText()), `m${$("minmag").value}`].filter(Boolean).join("-");
   el("a", { href: url, download: `${name}.csv` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -365,7 +416,9 @@ async function start() {
   applyQuery();
   if (!wanted) saveQuery(true); // adresteki geçersiz değerleri temizle
   const reset = () => { saveQuery(); shown = PAGE; return draw(); };
-  for (const id of ["period", "minmag"]) $(id).addEventListener("change", reset);
+  $("minmag").addEventListener("change", reset);
+  $("period").addEventListener("change", () => { day = ""; return reset(); });
+  $("clear-day")?.addEventListener("click", () => { $("period").focus(); pickDay(""); });
   $("province").addEventListener("change", async () => { await reset(); focusProvince(); });
   let typing;
   $("search")?.addEventListener("input", () => {
