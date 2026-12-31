@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, monthRange, niceMax, parseCsv, parseEventKey, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, locationText, monthRange, niceMax, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -124,6 +124,24 @@ test("EMSC kaydı en yakın ile bağlanır", () => {
     depth: 5, mag: 2, magtype: "ml", flynn_region: "EASTERN TURKEY" } }, [["Van", 38.49, 43.38], ["Muş", 38.73, 41.49]]);
   assert.equal(e.place, "Van yakınları");
   assert.equal(e.province, "Van");
+});
+
+test("depremin en yakın il merkezine uzaklığı ve yönü yazılır", () => {
+  const provinces = [["Van", 38.5, 43.4], ["Ankara", 39.93, 32.86]];
+  const text = (lat, lon) => locationText({ lat, lon }, provinces);
+  assert.equal(text(39.5, 43.4), "Van il merkezinin 111 km kuzeyinde");
+  assert.equal(text(37.5, 43.4), "Van il merkezinin 111 km güneyinde");
+  assert.equal(text(38.5, 44.4), "Van il merkezinin 87 km doğusunda");
+  assert.equal(text(38.5, 42.4), "Van il merkezinin 87 km batısında");
+  // Boylam dereceleri kutba doğru daralır: 1° doğu, 1° kuzeyden kısadır.
+  assert.equal(text(38.5 + 0.78, 44.4), "Van il merkezinin 123 km kuzeydoğusunda");
+  assert.equal(text(38.5 - 0.78, 44.4), "Van il merkezinin 123 km güneydoğusunda");
+  assert.equal(text(38.5 - 0.78, 42.4), "Van il merkezinin 123 km güneybatısında");
+  assert.equal(text(38.5 + 0.78, 42.4), "Van il merkezinin 123 km kuzeybatısında");
+  assert.equal(text(39.7, 32.86), "Ankara il merkezinin 26 km güneyinde"); // en yakını seçilir
+  assert.equal(text(38.505, 43.405), "Van il merkezinde");
+  assert.equal(text(30, 20), "");
+  assert.equal(locationText({ lat: 39, lon: 43 }, []), "");
 });
 
 test("il odağı merkezi ve bütün depremleri kapsar", () => {

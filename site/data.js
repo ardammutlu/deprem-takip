@@ -87,14 +87,34 @@ export function distanceKm(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+// En yakın il merkezi ve noktaya uzaklığı: { name, km, lat, lon }. Liste boşsa km sonsuzdur.
+function nearestProvince(point, provinces) {
+  let nearest = { name: "", km: Infinity };
+  for (const [name, lat, lon] of provinces) {
+    const km = distanceKm(point, { lat, lon });
+    if (km < nearest.km) nearest = { name, km, lat, lon };
+  }
+  return nearest;
+}
+
+const DIRECTIONS = ["kuzeyinde", "kuzeydoğusunda", "doğusunda", "güneydoğusunda",
+  "güneyinde", "güneybatısında", "batısında", "kuzeybatısında"];
+
+// "Van il merkezinin 35 km kuzeydoğusunda". Yakında il merkezi yoksa boş döner.
+export function locationText(point, provinces, maxKm = 300) {
+  const { name, km, lat, lon } = nearestProvince(point, provinces);
+  if (km > maxKm) return "";
+  if (km < 2) return `${name} il merkezinde`; // merkezin koordinatı da yaklaşık, yön anlamsız olur
+  const rad = Math.PI / 180;
+  const east = (point.lon - lon) * Math.cos((point.lat + lat) / 2 * rad), north = point.lat - lat;
+  const direction = DIRECTIONS[(Math.round(Math.atan2(east, north) / rad / 45) + 8) % 8];
+  return `${name} il merkezinin ${Math.round(km)} km ${direction}`;
+}
+
 export function fromEmsc(feature, provinces) {
   const p = feature.properties;
   const region = p.flynn_region ?? "";
-  let name = "", km = Infinity;
-  for (const [n, lat, lon] of provinces) {
-    const d = distanceKm(p, { lat, lon });
-    if (d < km) { name = n; km = d; }
-  }
+  const { name, km } = nearestProvince(p, provinces);
   const near = km <= 120;
   return {
     id: `emsc-${p.unid}`, time: Date.parse(p.time), lat: p.lat, lon: p.lon, depth: p.depth,

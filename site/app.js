@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
-  fold, isValidEvent, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
+  fold, isValidEvent, locationText, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -210,6 +210,7 @@ function popup(e) {
   return el("div", {},
     el("strong", { textContent: `${one.format(e.mag)} ${e.magtype}` }),
     el("div", { textContent: e.place }),
+    el("div", { textContent: locationText(e, provinces) }),
     el("div", { textContent: `${fullTime(e.time)}, derinlik ${depthText(e.depth)}` }),
     el("div", { textContent: `Kaynak: ${e.source}` }), copy);
 }
