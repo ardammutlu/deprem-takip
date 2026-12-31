@@ -48,6 +48,7 @@ aside > section, .list { padding: 16px; }
 .leaflet-popup-content strong { display: block; font-size: 15px; }
 
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 16px; gap: 12px; }
+.ago { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
 .tiles dt { color: var(--ink-2); font-size: 13px; }
 .tiles dd { margin: 2px 0 0; font-size: 25px; font-weight: 600; white-space: nowrap; }
 

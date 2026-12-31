@@ -1,5 +1,5 @@
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
+  DAY, FILTER_DEFAULTS, HOUR, agoText, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
   fold, isValidEvent, locationText, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
 } from "./data.js";
 
@@ -211,7 +211,8 @@ function popup(e) {
     el("strong", { textContent: `${one.format(e.mag)} ${e.magtype}` }),
     el("div", { textContent: e.place }),
     el("div", { textContent: locationText(e, provinces) }),
-    el("div", { textContent: `${fullTime(e.time)}, derinlik ${depthText(e.depth)}` }),
+    el("div", {}, ...timeNodes(e)),
+    el("div", { textContent: `Derinlik ${depthText(e.depth)}` }),
     el("div", { textContent: `Kaynak: ${e.source}` }), copy);
 }
 
@@ -364,6 +365,18 @@ function drawProvinces() {
   if (focusedName) [...chart.querySelectorAll("button")].find((b) => b.textContent === focusedName)?.focus({ preventScroll: true });
 }
 
+// Depremin saati ve son bir gün içindeyse ne kadar önce olduğu.
+function timeNodes(e) {
+  const ago = el("span", { className: "ago", textContent: agoText(e.time, Date.now()) });
+  ago.dataset.time = e.time;
+  return [`${fullTime(e.time)} `, ago];
+}
+
+// Açık kalan sayfada "3 dakika önce" eskimesin; yalnızca yazılar değişir, liste yeniden çizilmez.
+function refreshAgo() {
+  for (const node of document.querySelectorAll(".ago")) node.textContent = agoText(+node.dataset.time, Date.now());
+}
+
 function drawRows() {
   const sorted = sortEvents(view, $("sort").value);
   $("rows").replaceChildren(...sorted.slice(0, shown).map((e) => {
@@ -375,7 +388,7 @@ function drawRows() {
     return el("tr", {},
       el("td", {}, dot(e.mag), one.format(e.mag)),
       el("td", {}, place),
-      el("td", { textContent: fullTime(e.time) }),
+      el("td", {}, ...timeNodes(e)),
       el("td", { className: "num", textContent: depthText(e.depth) }));
   }));
   if (!sorted.length) {
@@ -435,6 +448,7 @@ async function start() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   // Yalnızca zaman grafiği genişliğe bağlıdır. Telefonda sayfa kayarken adres çubuğu gizlenince
   // de "resize" gelir; o zaman genişlik değişmediği için hiçbir şey yeniden çizilmez.
+  setInterval(refreshAgo, 30e3);
   let timer, width = innerWidth;
   addEventListener("resize", () => {
     clearTimeout(timer);

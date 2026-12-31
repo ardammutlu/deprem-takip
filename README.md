@@ -12,6 +12,7 @@ Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi
 - Haritadaki bilgi kutusunda depremin en yakın il merkezine uzaklığı ve yönü ("Van il merkezinin 35 km kuzeydoğusunda")
 - Tek bir depreme bağlantı: haritadaki bilgi kutusunda "Bağlantıyı kopyala"; açan kişi haritayı o depreme yaklaşmış görür
 - Haritanın lejantında her büyüklük aralığındaki deprem sayısı
+- Son 24 saatin depremlerinde saatin yanında ne kadar önce olduğu ("25 dakika önce"); sayfa açık kaldıkça güncellenir
 - Listeyi zamana, büyüklüğe ya da derinliğe göre (en sığ, en derin) sıralama
 - Günlük grafikte bir güne tıklayınca harita ve liste o günü gösterir (`?donem=2026-12&gun=2026-12-25`)
 - Günlük deprem sayısı ve en çok deprem kaydedilen iller; ilin adına tıklayınca yalnızca o il gösterilir, yeniden tıklayınca bütün bölgeye dönülür

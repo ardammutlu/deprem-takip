@@ -268,6 +268,14 @@ export function queryToFilters(search, allowed) {
   return filters;
 }
 
+// "25 dakika önce", "3 saat önce"; bir günden eskiyse (ya da saat ileri görünüyorsa) boş döner.
+export function agoText(time, now) {
+  const minutes = Math.floor((now - time) / 60e3);
+  if (!(minutes >= 0 && minutes < 24 * 60)) return "";
+  if (minutes < 1) return "az önce";
+  return minutes < 60 ? `${minutes} dakika önce` : `${Math.floor(minutes / 60)} saat önce`;
+}
+
 const oneDigit = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // "7,2 km"; bilinmiyorsa "–". Sondaki + 0, -0,04 gibi değerlerin "-0,0" yazılmasını önler.

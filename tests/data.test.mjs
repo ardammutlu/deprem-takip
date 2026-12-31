@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DAY, FILTER_DEFAULTS, HOUR, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, locationText, monthRange, niceMax, parseCsv, parseEventKey, regionName,
+  DAY, FILTER_DEFAULTS, HOUR, agoText, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, locationText, monthRange, niceMax, parseCsv, parseEventKey, regionName,
   queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "../site/data.js";
 
@@ -142,6 +142,18 @@ test("depremin en yakın il merkezine uzaklığı ve yönü yazılır", () => {
   assert.equal(text(38.505, 43.405), "Van il merkezinde");
   assert.equal(text(30, 20), "");
   assert.equal(locationText({ lat: 39, lon: 43 }, []), "");
+});
+
+test("ne kadar önce olduğu yalnızca son bir gün için yazılır", () => {
+  const now = at("2026-12-31T12:00:00Z"), ago = (minutes) => agoText(now - minutes * 60e3, now);
+  assert.equal(ago(0.5), "az önce");
+  assert.equal(ago(1), "1 dakika önce");
+  assert.equal(ago(59.9), "59 dakika önce");
+  assert.equal(ago(60), "1 saat önce");
+  assert.equal(ago(24 * 60 - 1), "23 saat önce");
+  assert.equal(ago(24 * 60), "");
+  assert.equal(ago(-3), ""); // bilgisayarın saati geriyse "-3 dakika önce" denmez
+  assert.equal(agoText(NaN, now), "");
 });
 
 test("il odağı merkezi ve bütün depremleri kapsar", () => {
