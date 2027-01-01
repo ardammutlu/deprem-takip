@@ -1,0 +1,45 @@
+id,time,lat,lon,depth,mag,magtype,place,province,source
+afad-739820,2027-01-01T00:02:22Z,38.2583,38.1298,7.0,1.4,ML,Yeşilyurt (Malatya),Malatya,AFAD
+afad-739822,2027-01-01T00:05:04Z,38.9928,43.7422,7.7,0.9,ML,Muradiye (Van),Van,AFAD
+afad-739821,2027-01-01T00:09:35Z,39.3438,38.6345,7.1,1.7,ML,Kemaliye (Erzincan),Erzincan,AFAD
+afad-739819,2027-01-01T00:13:05Z,35.7375,26.3683,7.3,2.2,ML,Ege Denizi - [143.82 km] Datça (Muğla),Muğla,AFAD
+afad-739824,2027-01-01T00:26:33Z,38.2967,38.7958,6.6,1.6,ML,Pütürge (Malatya),Malatya,AFAD
+afad-739823,2027-01-01T00:36:43Z,39.6272,41.2200,7.0,1.7,ML,Tekman (Erzurum),Erzurum,AFAD
+afad-739825,2027-01-01T00:48:04Z,37.9230,37.8102,15.5,1.0,ML,Doğanşehir (Malatya),Malatya,AFAD
+afad-739826,2027-01-01T01:04:44Z,38.9912,29.8505,7.0,1.1,ML,Altıntaş (Kütahya),Kütahya,AFAD
+afad-739830,2027-01-01T01:15:21Z,39.0102,29.8477,6.9,1.0,ML,Altıntaş (Kütahya),Kütahya,AFAD
+afad-739827,2027-01-01T01:16:54Z,38.9885,43.6815,7.8,1.0,ML,Muradiye (Van),Van,AFAD
+afad-739829,2027-01-01T01:23:45Z,37.7352,36.1067,7.0,1.1,ML,Sumbas (Osmaniye),Osmaniye,AFAD
+afad-739828,2027-01-01T01:28:51Z,38.9968,43.6838,6.9,0.8,ML,Muradiye (Van),Van,AFAD
+afad-739832,2027-01-01T01:33:29Z,38.2145,38.0560,7.0,0.8,ML,Yeşilyurt (Malatya),Malatya,AFAD
+afad-739834,2027-01-01T01:34:38Z,35.6065,31.3807,14.9,1.8,ML,Akdeniz - [109.66 km] Gazipaşa (Antalya),Antalya,AFAD
+afad-739833,2027-01-01T01:41:56Z,38.8225,31.2943,7.0,0.7,ML,Bolvadin (Afyonkarahisar),Afyonkarahisar,AFAD
+afad-739831,2027-01-01T01:59:22Z,39.4458,39.9313,12.6,1.0,ML,Pülümür (Tunceli),Tunceli,AFAD
+afad-739835,2027-01-01T02:05:52Z,40.1860,28.0880,12.7,1.8,ML,Bandırma (Balıkesir),Balıkesir,AFAD
+afad-739836,2027-01-01T02:12:54Z,35.5490,26.8438,5.2,2.3,ML,Ege Denizi - [138.22 km] Datça (Muğla),Muğla,AFAD
+afad-739837,2027-01-01T02:17:26Z,39.6700,41.1465,7.0,1.2,ML,Çat (Erzurum),Erzurum,AFAD
+afad-739840,2027-01-01T02:31:53Z,38.9993,43.7298,8.1,1.7,ML,Muradiye (Van),Van,AFAD
+afad-739845,2027-01-01T02:32:13Z,39.4440,34.0508,11.5,0.8,ML,Akpınar (Kırşehir),Kırşehir,AFAD
+afad-739841,2027-01-01T02:36:53Z,38.9237,43.6975,13.0,1.4,ML,Muradiye (Van),Van,AFAD
+afad-739844,2027-01-01T02:37:16Z,40.1300,36.4285,10.6,2.0,ML,Merkez (Tokat),Tokat,AFAD
+afad-739843,2027-01-01T02:45:53Z,38.1790,37.6997,7.0,1.1,ML,Elbistan (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-739838,2027-01-01T02:53:10Z,39.4075,40.4927,7.0,1.0,ML,Yedisu (Bingöl),Bingöl,AFAD
+afad-739839,2027-01-01T02:56:07Z,39.9675,39.8635,7.2,0.9,ML,Demirözü (Bayburt),Bayburt,AFAD
+afad-739851,2027-01-01T03:04:21Z,39.4935,25.9563,8.5,1.5,ML,Ege Denizi - [09.55 km] Ayvacık (Çanakkale),Çanakkale,AFAD
+afad-739847,2027-01-01T03:34:37Z,39.6782,41.1680,5.2,1.2,ML,Çat (Erzurum),Erzurum,AFAD
+afad-739846,2027-01-01T03:45:31Z,38.9955,43.6815,6.9,1.0,ML,Muradiye (Van),Van,AFAD
+afad-739849,2027-01-01T03:48:15Z,38.2500,38.1730,7.0,1.0,ML,Yeşilyurt (Malatya),Malatya,AFAD
+afad-739850,2027-01-01T03:54:05Z,39.2373,28.1252,8.3,1.8,ML,Sındırgı (Balıkesir),Balıkesir,AFAD
+afad-739848,2027-01-01T03:54:23Z,41.1387,43.8027,6.9,1.2,ML,Shirak (Ermenistan) - [25.00 km] Akyaka (Kars),,AFAD
+afad-739852,2027-01-01T04:04:55Z,36.3342,36.1993,7.1,1.4,ML,Antakya (Hatay),Hatay,AFAD
+afad-739854,2027-01-01T04:05:47Z,39.2118,27.8033,7.0,2.5,ML,Kırkağaç (Manisa),Manisa,AFAD
+afad-739853,2027-01-01T04:24:35Z,38.7760,37.9483,6.8,1.0,ML,Hekimhan (Malatya),Malatya,AFAD
+afad-739859,2027-01-01T04:34:30Z,39.2338,28.9918,7.2,0.8,ML,Simav (Kütahya),Kütahya,AFAD
+afad-739858,2027-01-01T04:35:49Z,38.2922,38.1885,7.0,0.8,ML,Yeşilyurt (Malatya),Malatya,AFAD
+afad-739857,2027-01-01T04:51:08Z,39.5735,39.8173,4.6,1.3,ML,Pülümür (Tunceli),Tunceli,AFAD
+afad-739856,2027-01-01T04:58:50Z,38.6268,43.1998,7.0,1.0,ML,Tuşba (Van),Van,AFAD
+afad-739860,2027-01-01T05:03:04Z,38.0263,36.6497,7.0,1.4,ML,Göksun (Kahramanmaraş),Kahramanmaraş,AFAD
+afad-739861,2027-01-01T05:18:31Z,39.2252,27.8245,7.0,1.3,ML,Kırkağaç (Manisa),Manisa,AFAD
+afad-739862,2027-01-01T05:50:13Z,39.1580,27.7615,8.1,1.2,ML,Kırkağaç (Manisa),Manisa,AFAD
+afad-739863,2027-01-01T05:57:01Z,38.1107,38.4920,7.0,1.3,ML,Sincik (Adıyaman),Adıyaman,AFAD
+afad-739864,2027-01-01T06:05:19Z,39.0240,43.7098,15.7,1.1,ML,Muradiye (Van),Van,AFAD
