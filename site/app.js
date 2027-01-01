@@ -1,6 +1,6 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, agoText, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
-  fold, isValidEvent, locationText, monthRange, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
+  fold, isValidEvent, locationText, monthRange, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toGeoJson, topProvinces,
 } from "./data.js";
 import { createArchive } from "./archive.js";
 
@@ -383,12 +383,12 @@ function drawRows() {
   $("more").hidden = sorted.length <= shown;
 }
 
-function download() {
+function download(extension, type, convert) {
   const sorted = sortEvents(view, $("sort").value);
-  const url = URL.createObjectURL(new Blob([toCsv(sorted)], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([convert(sorted)], { type }));
   const name = ["deprem", $("period").value.includes("-") ? $("period").value : `son-${$("period").value}-gun`, shownRange && pickedDay(...shownRange) && day,
     $("province").value && slug($("province").value), slug(searchText()), `m${$("minmag").value}`].filter(Boolean).join("-");
-  el("a", { href: url, download: `${name}.csv` }).click();
+  el("a", { href: url, download: `${name}.${extension}` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -450,7 +450,8 @@ async function start() {
   $("sort").addEventListener("change", () => { saveQuery(); drawRows(); });
   addEventListener("popstate", async () => { applyQuery(); shown = PAGE; await draw(); focusProvince(); });
   $("more").addEventListener("click", () => { shown += PAGE; drawRows(); });
-  $("download").addEventListener("click", download);
+  $("download").addEventListener("click", () => download("csv", "text/csv;charset=utf-8", toCsv));
+  $("download-geojson")?.addEventListener("click", () => download("geojson", "application/geo+json", toGeoJson));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   // Yalnızca zaman grafiği genişliğe bağlıdır. Telefonda sayfa kayarken adres çubuğu gizlenince
   // de "resize" gelir; o zaman genişlik değişmediği için hiçbir şey yeniden çizilmez.

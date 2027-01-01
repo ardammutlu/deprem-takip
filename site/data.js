@@ -336,3 +336,20 @@ export function toCsv(events) {
   ].map(csvCell).join(","));
   return "\ufeff" + [CSV_COLUMNS.join(","), ...rows].join("\r\n") + "\r\n";
 }
+
+// Listedeki depremler GeoJSON olarak; QGIS, geojson.io gibi harita araçlarında açılır.
+// Koordinat sırası boylam, enlem, yükseklik (metre); derinlik yerin altı olduğu için eksidir.
+export function toGeoJson(events) {
+  return JSON.stringify({
+    type: "FeatureCollection",
+    features: events.map((e) => {
+      const known = Number.isFinite(e.depth);
+      return {
+        type: "Feature", id: e.id,
+        geometry: { type: "Point", coordinates: known ? [e.lon, e.lat, Math.round(e.depth * -1000) + 0] : [e.lon, e.lat] },
+        properties: { zaman: new Date(e.time).toISOString().slice(0, 19) + "Z", buyukluk: e.mag, tur: e.magtype, yer: e.place,
+          il: e.province, derinlik_km: known ? e.depth : null, kaynak: e.source },
+      };
+    }),
+  });
+}

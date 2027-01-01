@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
   DAY, FILTER_DEFAULTS, HOUR, agoText, bucket, countByMagnitude, dayKey, dayRange, depthText, eventKey, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, isValidEvent, locationText, monthRange, niceMax, parseCsv, parseEventKey, regionName,
-  queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
+  queryToFilters, toEvent, searchPlaces, sortEvents, strongRecent, toCsv, toGeoJson, topProvinces,
 } from "../site/data.js";
 
 const at = (text) => Date.parse(text);
@@ -277,6 +277,23 @@ test("CSV Türkiye saatiyle yazılır ve kendi okuyucumuzla geri okunur", () => 
   assert.equal(row.yer, 'Sındırgı, "Balıkesir"');
   assert.equal(row.buyukluk, "4");
   assert.equal(toCsv([]).split("\r\n").length, 2);
+});
+
+test("GeoJSON'da boylam önce gelir, derinlik eksi metre olur, bilinmeyen derinlik yazılmaz", () => {
+  const e = { ...quake("afad-1", "2026-12-14T21:30:05Z", 38.5, 43.25), depth: 7.2, mag: 4.1, magtype: "MW",
+    place: "Tuşba (Van)", province: "Van", source: "AFAD" };
+  const { type, features: [known, unknown, surface] } =
+    JSON.parse(toGeoJson([e, { ...e, id: "b", depth: NaN }, { ...e, id: "c", depth: 0 }]));
+  assert.equal(type, "FeatureCollection");
+  assert.deepEqual(known, {
+    type: "Feature", id: "afad-1", geometry: { type: "Point", coordinates: [43.25, 38.5, -7200] },
+    properties: { zaman: "2026-12-14T21:30:05Z", buyukluk: 4.1, tur: "MW", yer: "Tuşba (Van)", il: "Van",
+      derinlik_km: 7.2, kaynak: "AFAD" },
+  });
+  assert.deepEqual(unknown.geometry.coordinates, [43.25, 38.5]);
+  assert.equal(unknown.properties.derinlik_km, null);
+  assert.deepEqual(surface.geometry.coordinates, [43.25, 38.5, 0]);
+  assert.deepEqual(JSON.parse(toGeoJson([])), { type: "FeatureCollection", features: [] });
 });
 
 test("derinliği bilinmeyen deprem ekranda, sıralamada ve CSV'de sayı gibi görünmez", () => {

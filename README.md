@@ -18,7 +18,7 @@ Türkiye ve çevresindeki depremleri haritada gösteren, kendi arşivini kendisi
 - Günlük deprem sayısı ve en çok deprem kaydedilen iller; ilin adına tıklayınca yalnızca o il gösterilir, yeniden tıklayınca bütün bölgeye dönülür
 - Sayfa açıkken iki dakikada bir yenilenen canlı akış; arşiv güncellenince açık sayfa onu da alır; son 24 saatte 4 ve üzeri deprem olduysa üstte uyarı bandı
 - Son 30 günün 4 ve üzeri depremleri için [Atom beslemesi](https://ardammutlu.github.io/deprem-takip/data/buyuk-depremler.xml); akış okuyucuyla izlenebilir, 6 saatte bir güncellenir
-- Aylık CSV dosyaları halinde açık arşiv (`site/data/`); listede görünen depremler "CSV indir" ile de indirilebilir
+- Aylık CSV dosyaları halinde açık arşiv (`site/data/`); listede görünen depremler "CSV indir" ile, QGIS ya da geojson.io gibi harita araçları için "GeoJSON indir" ile de alınabilir
 
 ## Nasıl çalışıyor
 
