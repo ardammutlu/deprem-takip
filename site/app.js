@@ -1,7 +1,8 @@
 import {
   DAY, FILTER_DEFAULTS, HOUR, agoText, bucket, countByMagnitude, dayKey, dayRange, depthText, eventQuery, filtersToQuery, findEvent, focusBounds, fromEmsc, median, mergeLive, monthKey, niceMax,
-  fold, isValidEvent, locationText, monthRange, parseCsv, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, toEvent, topProvinces,
+  fold, isValidEvent, locationText, monthRange, parseEventKey, queryToFilters, searchPlaces, sortEvents, strongRecent, toCsv, topProvinces,
 } from "./data.js";
+import { createArchive } from "./archive.js";
 
 const $ = (id) => document.getElementById(id);
 const TIERS = [
@@ -39,9 +40,9 @@ function dot(mag) {
   return d;
 }
 
-let index, shownRange, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
+let shownRange, provinces = [], live = [], liveOk = false, shown = PAGE, view = [], drawId = 0;
 let day = "", base = []; // grafikte seçilen gün ve gün süzgecinden önceki depremler
-const cache = new Map();
+const archive = createArchive((url) => fetch(url));
 const markers = new Map();
 
 const HOME = [[38.9, 35.2], 6];
@@ -58,21 +59,6 @@ async function getJson(url) {
   return response.json();
 }
 
-function loadMonth(key) {
-  if (!index.months.some((m) => m.month === key)) return Promise.resolve([]);
-  if (!cache.has(key)) {
-    const request = fetch(`data/${key}.csv?v=${encodeURIComponent(index.updated)}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`${key}: ${r.status}`);
-        return r.text();
-      })
-      .then((text) => parseCsv(text).map(toEvent).filter(isValidEvent));
-    request.catch(() => cache.delete(key));
-    cache.set(key, request);
-  }
-  return cache.get(key);
-}
-
 function range() {
   const value = $("period").value;
   if (value.includes("-")) return monthRange(value);
@@ -82,8 +68,8 @@ function range() {
 
 async function loadRange(start, end) {
   const keys = [...new Set([monthKey(start), monthKey((start + end) / 2), monthKey(end - 1)])];
-  const archive = (await Promise.all(keys.map(loadMonth))).flat();
-  return mergeLive(archive, live).filter((e) => e.time >= start && e.time < end);
+  const stored = (await Promise.all(keys.map(archive.load))).flat();
+  return mergeLive(stored, live).filter((e) => e.time >= start && e.time < end);
 }
 
 async function refreshLive() {
@@ -103,7 +89,7 @@ async function refreshLive() {
 function showStatus() {
   $("status").textContent = liveOk
     ? `Canlı, son kontrol ${hourLabel(Date.now())}`
-    : `Canlı akışa ulaşılamadı, arşiv ${fullTime(Date.parse(index.updated))} itibarıyla`;
+    : `Canlı akışa ulaşılamadı, arşiv ${fullTime(Date.parse(archive.index.updated))} itibarıyla`;
 }
 
 // Filtre alanlarının id'leri filtre adlarıyla aynı.
@@ -408,16 +394,36 @@ function download() {
 
 const slug = (text) => fold(text).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+function fillMonths() {
+  const selected = $("period").value;
+  $("months").replaceChildren(...[...archive.index.months].reverse().map(
+    (m) => new Option(`${monthLabel(m.month)} (${num.format(m.count)})`, m.month)));
+  $("period").value = selected;
+}
+
+// Canlı akış yalnızca son 24 saati verir. Sayfa günlerce açık kalırsa daha eskisi arşivden
+// tamamlanmalı, "son 24 saat"ten çıkan depremler de ekrandan kalkmalı.
+let checked = Date.now();
+async function refresh() {
+  checked = Date.now();
+  const before = live.map((e) => e.id + e.mag).join();
+  const [renewed] = await Promise.all([archive.refresh(), refreshLive()]);
+  if (renewed) fillMonths();
+  const expired = base.some((e) => e.time < range()[0]);
+  // Değişen bir şey yoksa haritayı yeniden çizme; açık bilgi kutusu kapanmasın.
+  if (!renewed && !expired && live.map((e) => e.id + e.mag).join() === before) return showStatus();
+  await draw();
+  updateAlert();
+}
+
 async function start() {
   try {
-    [index, provinces] = await Promise.all([
-      getJson(`data/index.json?t=${Date.now()}`), getJson("iller.json")]);
+    [provinces] = await Promise.all([getJson("iller.json"), archive.open()]);
   } catch {
     $("status").textContent = "Veriler yüklenemedi. Sayfayı yenileyin.";
     return;
   }
-  $("months").append(...[...index.months].reverse().map(
-    (m) => new Option(`${monthLabel(m.month)} (${num.format(m.count)})`, m.month)));
+  fillMonths();
   $("province").append(...provinces.map(([name]) => new Option(name, name)));
 
   // Bağlantı tek bir depremi gösteriyorsa (?deprem=...) o deprem çizilince haritada açılır.
@@ -468,14 +474,12 @@ async function start() {
     $("status").textContent = "Bağlantıdaki deprem bulunamadı; kayıt geri çekilmiş olabilir.";
   }
   await updateAlert();
-  setInterval(async () => {
-    if (document.hidden) return;
-    const before = live.map((e) => e.id + e.mag).join();
-    await refreshLive();
-    // Yeni kayıt yoksa haritayı yeniden çizme; açık bilgi kutusu kapanmasın.
-    if (live.map((e) => e.id + e.mag).join() === before) showStatus();
-    else { draw(); updateAlert(); }
-  }, 2 * 60e3);
+  const every = 2 * 60e3;
+  setInterval(() => { if (!document.hidden) refresh(); }, every);
+  // Arka plandaki sekmeye dönülünce eski veriyle beklenmesin.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - checked >= every) refresh();
+  });
 }
 
 start();
