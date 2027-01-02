@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Deprem Takip: 4 ve üzeri depremler</title>
   <id>https://ardammutlu.github.io/deprem-takip/</id>
-  <updated>2027-01-02T06:06:40Z</updated>
+  <updated>2027-01-02T13:39:50Z</updated>
   <link href="https://ardammutlu.github.io/deprem-takip/" />
   <link rel="self" type="application/atom+xml" href="https://ardammutlu.github.io/deprem-takip/data/buyuk-depremler.xml" />
   <author>
@@ -147,12 +147,5 @@
     <updated>2026-12-04T06:03:52Z</updated>
     <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261204060352_36.046_35.881" />
     <summary>4 Aralık 2026 09:03 (TSİ), büyüklük 4,0 MW, derinlik 11,8 km. Kaynak: AFAD</summary>
-  </entry>
-  <entry>
-    <title>5,4 - Çorum yakınları</title>
-    <id>tag:ardammutlu.github.io,2026:deprem-takip/emsc-20261203_0000160</id>
-    <updated>2026-12-03T12:01:42Z</updated>
-    <link href="https://ardammutlu.github.io/deprem-takip/?donem=2026-12&amp;min=0&amp;deprem=20261203120142_40.871_34.386" />
-    <summary>3 Aralık 2026 15:01 (TSİ), büyüklük 5,4 MW, derinlik 12,0 km. Kaynak: EMSC</summary>
   </entry>
 </feed>
